@@ -114,6 +114,62 @@
       "correctOptionId": "B",
       "explanation": "Pegas dan peredam suspensi membantu mengendalikan gerakan bodi serta menjaga roda tetap mengikuti permukaan jalan.",
       "offlineAvailable": true
+    },
+    {
+      "id": "PHY005",
+      "topic": "WeightTransfer",
+      "difficulty": 1,
+      "scenario": "Bus menikung ke kiri",
+      "question": "Ke mana beban bus berpindah saat menikung ke kiri?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ke roda sisi kiri"
+        },
+        {
+          "id": "B",
+          "text": "Ke roda sisi kanan"
+        },
+        {
+          "id": "C",
+          "text": "Seluruhnya ke roda depan"
+        },
+        {
+          "id": "D",
+          "text": "Beban tidak berubah sama sekali"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Saat menikung ke kiri, beban berpindah ke sisi luar tikungan, yaitu kanan. Semakin cepat atau tajam tikungannya, semakin besar perpindahannya.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY006",
+      "topic": "Torque",
+      "difficulty": 1,
+      "scenario": "Bus menanjak dengan penumpang penuh",
+      "question": "Mengapa pengemudi memakai gigi rendah saat menanjak?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Agar massa bus berkurang"
+        },
+        {
+          "id": "B",
+          "text": "Agar hambatan udara hilang"
+        },
+        {
+          "id": "C",
+          "text": "Agar torsi di roda lebih besar"
+        },
+        {
+          "id": "D",
+          "text": "Agar gravitasi tidak bekerja"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Rasio gigi rendah lebih besar sehingga torsi di roda dan gaya dorong bertambah, dengan kecepatan yang lebih rendah.",
+      "offlineAvailable": true
     }
   ]
 }

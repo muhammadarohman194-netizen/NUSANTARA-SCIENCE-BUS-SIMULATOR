@@ -1,5 +1,6 @@
 """Science Quiz Gate versi terminal (offline, tanpa library tambahan)."""
 import json
+import random
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,9 +20,12 @@ def simpan_progres(selesai):
 
 
 def tanya(q):
-    pilihan = {o["id"]: o["text"] for o in q["options"]}
-    benar = q["correctOptionId"]
+    teks_benar = next(o["text"] for o in q["options"] if o["id"] == q["correctOptionId"])
     while True:
+        acak = [o["text"] for o in q["options"]]
+        random.shuffle(acak)
+        pilihan = dict(zip("ABCD", acak))
+        benar = next(k for k, t in pilihan.items() if t == teks_benar)
         print(f"\n[{q['id']}] {q['scenario']}")
         print(q["question"])
         for kunci, teks in pilihan.items():
