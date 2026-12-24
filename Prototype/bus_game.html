@@ -16,6 +16,8 @@ canvas{width:100%;height:auto;border-radius:8px;display:block}
 #dash{margin:0;background:#0d1015;border:1px solid #262c36;border-radius:12px;box-shadow:inset 0 0 24px rgba(0,0,0,0.75)}
 #kontrol{display:flex;gap:8px;margin:0}
 #kontrol button{flex:1;padding:14px 8px;font-size:15px;font-weight:700;text-align:center;border-radius:8px;border:0;touch-action:none;user-select:none;cursor:pointer;margin:0}
+#autoBtn{flex:0.85;background:#2563eb;color:#fff;transition:background .15s,box-shadow .15s}
+#autoBtn.aktif{background:#10b981;color:#052e16;box-shadow:0 0 12px rgba(16,185,129,0.65)}
 #mundur{background:#d97706;color:#fff}
 #rem{background:#d93829;color:#fff}
 #gas{background:#27ae60;color:#fff}
@@ -76,7 +78,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   </div>
   <div class="side">
     <canvas id="dash" width="360" height="148"></canvas>
-    <div id="kontrol"><button id="mundur">MUNDUR</button><button id="rem">REM</button><button id="gas">GAS</button></div>
+    <div id="kontrol"><button id="autoBtn" type="button">AUTO</button><button id="mundur">MUNDUR</button><button id="rem">REM</button><button id="gas">GAS</button></div>
     <div class="vol-bar"><label for="volSlider">Suara</label><input id="volSlider" type="range" min="0" max="200" step="5" value="140"><span id="volText">140%</span></div>
   </div>
   <div id="panel"></div>
@@ -90,6 +92,7 @@ const btnFs = document.getElementById("fsBtn");
 const btnAudio = document.getElementById("audioBtn");
 const volSlider = document.getElementById("volSlider");
 const volText = document.getElementById("volText");
+const btnAuto = document.getElementById("autoBtn");
 const btnMundur = document.getElementById("mundur");
 const btnGas = document.getElementById("gas");
 const btnRem = document.getElementById("rem");
@@ -114,10 +117,11 @@ const V_REV_MAX = 20 / 3.6;
 
 const lereng = () => jarak >= 200 && jarak < 600 ? 0.06 : 0;
 
-let jarak = 0, jalan = false, lulus = false, jedaKuis = false, soal, terakhir = 0;
+let jarak = 0, jalan = false, mesinNyala = false, lulus = false, jedaKuis = false, soal, terakhir = 0;
+let startAnimTimer = 0, selesaiMain = false;
 let v = 0, gas = false, rem = false, mundur = false;
-let gigi = 0, rpm = RPM_IDLE; // -1 = R, 0 = N, 1..6 = maju
-let rpmTampil = RPM_IDLE, kmhTampil = 0;
+let gigi = 0, rpm = 0; // -1 = R, 0 = N, 1..6 = maju
+let rpmTampil = 0, kmhTampil = 0;
 let jedaGigi = 0;
 let koplingTimer = 0;
 let tandaTimer = 0;
@@ -125,6 +129,7 @@ let tandaTeks = "", tandaArah = 0, tandaWarna = "#9aa4b2";
 let waktu = 0;
 let jedaState = null;
 let toastTimer = 0, toastTeks = "";
+let autopilot = false;
 
 // --- Sistem Suara Web Audio API (tanpa file eksternal) ---
 let ac = null, noiseBuf = null, suaraAktif = true;
@@ -133,8 +138,8 @@ if (Number.isNaN(volLevel)) volLevel = 140;
 volLevel = Math.max(0, Math.min(200, volLevel));
 volSlider.value = String(volLevel);
 volText.textContent = volLevel + "%";
-let masterGain, engOsc1, engOsc2, engFilter, engGain, turboOsc, turboGain, brakeGain, brakeFilter;
-let revBeepTimer = 0, remSebelumnya = false;
+let masterGain, engOsc1, engOsc2, engOsc3, engLfo, engLfoGain, engFilter, engGain, turboOsc, turboGain, brakeGain, brakeFilter;
+let revBeepTimer = 0, remSebelumnya = false, revBoost = 0;
 
 function initAudio() {
   if (!ac) {
@@ -163,26 +168,46 @@ function initAudio() {
     // Mesin diesel (dua osilator bernada rendah + low-pass filter hangat)
     engFilter = ac.createBiquadFilter();
     engFilter.type = "lowpass";
-    engFilter.frequency.value = 180;
-    engFilter.Q.value = 1.6;
+    engFilter.frequency.value = 360;
+    engFilter.Q.value = 2.4;
 
     engGain = ac.createGain();
     engGain.gain.value = 0.0;
 
+    // Osilator utama + sub + harmonik agar bunyi mesin diesel jelas terdengar di speaker HP
     engOsc1 = ac.createOscillator();
     engOsc1.type = "sawtooth";
-    engOsc1.frequency.value = 42;
+    engOsc1.frequency.value = 58;
 
     engOsc2 = ac.createOscillator();
     engOsc2.type = "triangle";
-    engOsc2.frequency.value = 21;
+    engOsc2.frequency.value = 29;
+
+    engOsc3 = ac.createOscillator();
+    engOsc3.type = "sawtooth";
+    engOsc3.frequency.value = 116;
+    const osc3Gain = ac.createGain();
+    osc3Gain.gain.value = 0.42;
+
+    // LFO denyut idle khas diesel ("dug-dug-dug")
+    engLfo = ac.createOscillator();
+    engLfo.type = "sine";
+    engLfo.frequency.value = 11;
+    engLfoGain = ac.createGain();
+    engLfoGain.gain.value = 0.055;
 
     engOsc1.connect(engFilter);
     engOsc2.connect(engFilter);
+    engOsc3.connect(osc3Gain);
+    osc3Gain.connect(engFilter);
     engFilter.connect(engGain);
+    engLfo.connect(engLfoGain);
+    engLfoGain.connect(engGain.gain);
     engGain.connect(masterGain);
     engOsc1.start();
     engOsc2.start();
+    engOsc3.start();
+    engLfo.start();
 
     // Desing turbo tipis saat ngegas putaran menengah-tinggi
     turboOsc = ac.createOscillator();
@@ -215,35 +240,80 @@ function initAudio() {
 function bunyiTransisiGigi(arah) {
   if (!ac || !suaraAktif || ac.state !== "running") return;
   const now = ac.currentTime;
-  // Bunyi "klunk" mekanis kopling/gigi
-  const o = ac.createOscillator();
-  const g = ac.createGain();
-  o.type = "triangle";
-  if (arah >= 0) {
-    o.frequency.setValueAtTime(145, now);
-    o.frequency.exponentialRampToValueAtTime(52, now + 0.09);
-  } else {
-    o.frequency.setValueAtTime(190, now);
-    o.frequency.exponentialRampToValueAtTime(88, now + 0.08);
-  }
-  g.gain.setValueAtTime(0.42, now);
-  g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-  o.connect(g); g.connect(masterGain);
-  o.start(now); o.stop(now + 0.12);
 
-  // Desis angin transmisi tipis
-  if (noiseBuf) {
-    const n = ac.createBufferSource();
-    n.buffer = noiseBuf;
-    const f = ac.createBiquadFilter();
-    f.type = "bandpass";
-    f.frequency.value = arah >= 0 ? 1800 : 1200;
-    f.Q.value = 1.4;
-    const ng = ac.createGain();
-    ng.gain.setValueAtTime(0.16, now);
-    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-    n.connect(f); f.connect(ng); ng.connect(masterGain);
-    n.start(now); n.stop(now + 0.13);
+  if (arah > 0) {
+    // Upshift ala mobil balap: "brap/pop" knalpot singkat + desis blow-off valve (BOV)
+    const pop = ac.createOscillator();
+    const popF = ac.createBiquadFilter();
+    const popG = ac.createGain();
+    pop.type = "sawtooth";
+    popF.type = "lowpass";
+    popF.frequency.value = 520;
+    pop.frequency.setValueAtTime(125, now);
+    pop.frequency.exponentialRampToValueAtTime(64, now + 0.08);
+    popG.gain.setValueAtTime(0.001, now);
+    popG.gain.linearRampToValueAtTime(0.15, now + 0.01);
+    popG.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    pop.connect(popF); popF.connect(popG); popG.connect(masterGain);
+    pop.start(now); pop.stop(now + 0.10);
+
+    // Desis turbo BOV ("pssshh" menyapu turun) - halus di bawah suara mesin
+    if (noiseBuf) {
+      const n = ac.createBufferSource();
+      n.buffer = noiseBuf;
+      const f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.setValueAtTime(3200, now + 0.02);
+      f.frequency.exponentialRampToValueAtTime(1400, now + 0.19);
+      f.Q.value = 2.0;
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.001, now + 0.02);
+      ng.gain.linearRampToValueAtTime(0.075, now + 0.035);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+      n.connect(f); f.connect(ng); ng.connect(masterGain);
+      n.start(now + 0.02); n.stop(now + 0.22);
+    }
+  } else if (arah < 0) {
+    // Downshift ala mobil balap: rev-match blip ("vroop!") + crackle tipis
+    const blip = ac.createOscillator();
+    const blipF = ac.createBiquadFilter();
+    const blipG = ac.createGain();
+    blip.type = "sawtooth";
+    blipF.type = "lowpass";
+    blipF.frequency.value = 680;
+    blip.frequency.setValueAtTime(92, now);
+    blip.frequency.exponentialRampToValueAtTime(195, now + 0.055);
+    blip.frequency.exponentialRampToValueAtTime(108, now + 0.13);
+    blipG.gain.setValueAtTime(0.001, now);
+    blipG.gain.linearRampToValueAtTime(0.14, now + 0.02);
+    blipG.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    blip.connect(blipF); blipF.connect(blipG); blipG.connect(masterGain);
+    blip.start(now); blip.stop(now + 0.16);
+
+    if (noiseBuf) {
+      const n = ac.createBufferSource();
+      n.buffer = noiseBuf;
+      const f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = 1350;
+      f.Q.value = 1.6;
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(0.05, now + 0.04);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      n.connect(f); f.connect(ng); ng.connect(masterGain);
+      n.start(now + 0.04); n.stop(now + 0.13);
+    }
+  } else {
+    // Masuk N atau R: klik mekanis halus
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(140, now);
+    o.frequency.exponentialRampToValueAtTime(58, now + 0.08);
+    g.gain.setValueAtTime(0.12, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+    o.connect(g); g.connect(masterGain);
+    o.start(now); o.stop(now + 0.11);
   }
 }
 
@@ -261,6 +331,42 @@ function bunyiDesisRem(kuat = 0.40) {
   g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
   n.connect(f); f.connect(g); g.connect(masterGain);
   n.start(now); n.stop(now + 0.30);
+}
+
+function bunyiStartMesin() {
+  if (!ac || !suaraAktif || ac.state !== "running") return;
+  const now = ac.currentTime;
+  // Starter motor crank (3 denyutan cepat)
+  for (let i = 0; i < 3; i++) {
+    const t0 = now + i * 0.13;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(92, t0);
+    o.frequency.linearRampToValueAtTime(118, t0 + 0.08);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(0.18, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.10);
+    o.connect(g); g.connect(masterGain);
+    o.start(t0); o.stop(t0 + 0.11);
+  }
+  // Mesin diesel menyala (raungan singkat lalu turun ke idle)
+  const ig = ac.createOscillator();
+  const f = ac.createBiquadFilter();
+  const igG = ac.createGain();
+  ig.type = "sawtooth";
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(220, now + 0.36);
+  f.frequency.exponentialRampToValueAtTime(620, now + 0.50);
+  f.frequency.exponentialRampToValueAtTime(200, now + 0.95);
+  ig.frequency.setValueAtTime(36, now + 0.36);
+  ig.frequency.exponentialRampToValueAtTime(78, now + 0.52);
+  ig.frequency.exponentialRampToValueAtTime(48, now + 0.95);
+  igG.gain.setValueAtTime(0.001, now + 0.36);
+  igG.gain.linearRampToValueAtTime(0.32, now + 0.48);
+  igG.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
+  ig.connect(f); f.connect(igG); igG.connect(masterGain);
+  ig.start(now + 0.36); ig.stop(now + 1.0);
 }
 
 function bunyiTitMundur() {
@@ -282,31 +388,46 @@ function updateAudio(dt) {
   if (!ac || ac.state !== "running") return;
   const now = ac.currentTime;
   const absV = Math.abs(v);
-  const sedangAktif = jalan && !jedaKuis;
+  const sedangAktif = mesinNyala && jalan && !jedaKuis;
 
   if (!sedangAktif) {
-    engGain.gain.setTargetAtTime(jedaKuis ? 0.09 : 0.0, now, 0.12);
+    engGain.gain.setTargetAtTime(jedaKuis ? 0.14 : 0.0, now, 0.12);
+    engLfoGain.gain.setTargetAtTime(jedaKuis ? 0.025 : 0.0, now, 0.08);
     turboGain.gain.setTargetAtTime(0.0, now, 0.08);
     brakeGain.gain.setTargetAtTime(0.0, now, 0.06);
     remSebelumnya = false;
     return;
   }
 
-  // Frekuensi mesin diesel selaras dengan RPM & beban gas
-  const baseHz = 32 + (rpm / 1000) * 38;
-  engOsc1.frequency.setTargetAtTime(baseHz, now, 0.04);
-  engOsc2.frequency.setTargetAtTime(baseHz * 0.5, now, 0.04);
-
   const bebanGas = (gas || (mundur && gigi === -1)) && !rem && koplingTimer <= 0;
-  const cutKopling = koplingTimer > 0 ? 0.45 : 1.0;
-  const targetCutoff = (bebanGas ? 340 : 170) + (rpm / RPM_REDLINE) * (bebanGas ? 480 : 160);
-  engFilter.frequency.setTargetAtTime(targetCutoff, now, 0.06);
+  // Lonjakan rev instan seperti manasin mesin ("ngeng ngeng ngengggg") saat pedal gas ditekan/dilepas
+  if (bebanGas) {
+    revBoost = Math.min(1, revBoost + dt * 5.2);
+  } else {
+    revBoost = Math.max(0, revBoost - dt * 3.1);
+  }
+  const soundRpm = rpm + revBoost * 680;
 
-  const targetEngVol = (bebanGas ? 0.36 : 0.17) * cutKopling + (rpm / RPM_REDLINE) * 0.09;
-  engGain.gain.setTargetAtTime(targetEngVol, now, 0.06);
+  // Frekuensi mesin diesel + harmonik agar raungan gas langsung naik spontan
+  const baseHz = 44 + (soundRpm / 1000) * 52;
+  engOsc1.frequency.setTargetAtTime(baseHz, now, 0.028);
+  engOsc2.frequency.setTargetAtTime(baseHz * 0.5, now, 0.028);
+  engOsc3.frequency.setTargetAtTime(baseHz * 2.0, now, 0.028);
 
-  // Turbo whistle saat ngegas di atas ~1300 RPM
-  const turboAktif = bebanGas && rpm > 1300 ? Math.min(1, (rpm - 1300) / 1100) : 0;
+  // Denyut "dug-dug-dug" saat idle berubah jadi raungan padat saat digas
+  const lfoHz = 8 + (soundRpm / RPM_REDLINE) * 20;
+  engLfo.frequency.setTargetAtTime(lfoHz, now, 0.05);
+  engLfoGain.gain.setTargetAtTime(bebanGas ? 0.032 : 0.062, now, 0.05);
+
+  const cutKopling = koplingTimer > 0 ? 0.62 : 1.0;
+  const targetCutoff = 330 + revBoost * 420 + (soundRpm / RPM_REDLINE) * (bebanGas ? 620 : 250);
+  engFilter.frequency.setTargetAtTime(targetCutoff, now, 0.035);
+
+  const targetEngVol = (0.26 + revBoost * 0.19) * cutKopling + (soundRpm / RPM_REDLINE) * 0.09;
+  engGain.gain.setTargetAtTime(targetEngVol, now, 0.035);
+
+  // Turbo whistle ikut naik saat pedal gas diinjak
+  const turboAktif = (bebanGas || revBoost > 0.25) && soundRpm > 1150 ? Math.min(1, (soundRpm - 1150) / 1150) : 0;
   turboOsc.frequency.setTargetAtTime(900 + turboAktif * 1150, now, 0.08);
   turboGain.gain.setTargetAtTime(turboAktif * 0.065, now, 0.08);
 
@@ -377,6 +498,61 @@ btnFs.onclick = () => {
 document.addEventListener("fullscreenchange", perbaruiIkonFs);
 document.addEventListener("webkitfullscreenchange", perbaruiIkonFs);
 
+function setAutopilot(aktif, pesan) {
+  autopilot = aktif;
+  btnAuto.classList.toggle("aktif", autopilot);
+  btnAuto.textContent = autopilot ? "AUTO ON" : "AUTO";
+  if (pesan) {
+    toastTeks = pesan;
+    toastTimer = 1.6;
+  }
+}
+
+function nyalakanMesin() {
+  if (mesinNyala || selesaiMain || !soal) return;
+  initAudio();
+  mesinNyala = true;
+  jalan = true;
+  startAnimTimer = 0.85;
+  rpm = 1200;
+  if (ac && ac.state === "running") {
+    bunyiStartMesin();
+  } else if (ac) {
+    ac.resume().then(() => bunyiStartMesin()).catch(() => {});
+  }
+  toastTeks = "MESIN MENYALA";
+  toastTimer = 1.6;
+  panel.replaceChildren();
+}
+
+const dashCanvas = document.getElementById("dash");
+dashCanvas.addEventListener("pointerdown", e => {
+  if (mesinNyala || selesaiMain || !soal) return;
+  const rect = dashCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (360 / rect.width);
+  const y = (e.clientY - rect.top) * (148 / rect.height);
+  if (x >= 140 && x <= 220 && y >= 18 && y <= 118) {
+    nyalakanMesin();
+  }
+});
+dashCanvas.addEventListener("pointermove", e => {
+  if (mesinNyala || selesaiMain || !soal) { dashCanvas.style.cursor = "default"; return; }
+  const rect = dashCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (360 / rect.width);
+  const y = (e.clientY - rect.top) * (148 / rect.height);
+  dashCanvas.style.cursor = (x >= 140 && x <= 220 && y >= 18 && y <= 118) ? "pointer" : "default";
+});
+
+btnAuto.onclick = () => {
+  initAudio();
+  if (!mesinNyala && !selesaiMain && soal) {
+    nyalakanMesin();
+  }
+  if (mesinNyala) {
+    setAutopilot(!autopilot, !autopilot ? "AUTOPILOT ON" : "AUTOPILOT OFF");
+  }
+};
+
 function lepasTombol() {
   gas = false; rem = false; mundur = false;
   btnGas.classList.remove("tekan");
@@ -385,7 +561,7 @@ function lepasTombol() {
 }
 
 function setKontrol(b, set) {
-  const on = () => { initAudio(); set(true); b.classList.add("tekan"); };
+  const on = () => { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); set(true); b.classList.add("tekan"); };
   const off = () => { set(false); b.classList.remove("tekan"); };
   b.onpointerdown = on;
   b.onpointerup = b.onpointercancel = b.onpointerleave = off;
@@ -396,9 +572,11 @@ setKontrol(btnGas, x => gas = x);
 setKontrol(btnRem, x => rem = x);
 
 window.addEventListener("keydown", e => {
-  if (e.key === "ArrowRight" || e.key === "w" || e.key === "W") { initAudio(); gas = true; btnGas.classList.add("tekan"); }
-  if (e.key === "ArrowLeft" || e.key === "s" || e.key === "S" || e.key === " ") { initAudio(); rem = true; btnRem.classList.add("tekan"); }
-  if (e.key === "ArrowDown" || e.key === "r" || e.key === "R") { initAudio(); mundur = true; btnMundur.classList.add("tekan"); }
+  if (e.key === "Enter" && !mesinNyala && !selesaiMain && soal) { nyalakanMesin(); return; }
+  if (e.key === "a" || e.key === "A") { btnAuto.click(); return; }
+  if (e.key === "ArrowRight" || e.key === "w" || e.key === "W") { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); gas = true; btnGas.classList.add("tekan"); }
+  if (e.key === "ArrowLeft" || e.key === "s" || e.key === "S" || e.key === " ") { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); rem = true; btnRem.classList.add("tekan"); }
+  if (e.key === "ArrowDown" || e.key === "r" || e.key === "R") { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); mundur = true; btnMundur.classList.add("tekan"); }
 });
 window.addEventListener("keyup", e => {
   if (e.key === "ArrowRight" || e.key === "w" || e.key === "W") { gas = false; btnGas.classList.remove("tekan"); }
@@ -581,8 +759,9 @@ function gambar() {
     ctx.fillRect(gerbang + 64, 62, 38, 12);
   }
 
-  if (jalan && gas && !rem && v > 0.2) {
-    ctx.fillStyle = "rgba(220,225,235,0.45)";
+  if (mesinNyala && !selesaiMain) {
+    const puffAlpha = (gas && !rem && v > 0.2) ? 0.48 : 0.22;
+    ctx.fillStyle = `rgba(220,225,235,${puffAlpha})`;
     for (let i = 0; i < 3; i++) {
       const p = ((waktu * (3 + speedRatio * 5) + i * 0.33) % 1);
       ctx.beginPath();
@@ -637,6 +816,19 @@ function gambar() {
     ctx.fillStyle = "#000";
     ctx.font = "bold 14px sans-serif";
     ctx.fillText("Tanjakan 6%", 10, 20);
+  }
+  if (autopilot && !jedaKuis) {
+    ctx.fillStyle = "rgba(16,185,129,0.9)";
+    ctx.beginPath();
+    ctx.roundRect(10, lereng() ? 28 : 10, 74, 18, 9);
+    ctx.fill();
+    ctx.fillStyle = "#052e16";
+    ctx.font = "bold 9.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("AUTOPILOT", 47, lereng() ? 37 : 19);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
   }
   if (toastTimer > 0 && toastTeks) {
     ctx.fillStyle = "rgba(22, 91, 51, 0.9)";
@@ -751,52 +943,83 @@ function gambarDashboard() {
   gambarDial(288, 74, 58, kmhTampil, 120, gigi === -1 ? "MUNDUR" : "km/jam", warnaKmh, null, 20, 1);
 
   const gx = 148, gy = 26, gw = 64, gh = 86;
+  const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.006);
   dctx.fillStyle = "#141922";
-  dctx.strokeStyle = jedaKuis ? "#f5b301" : (gigi === -1 ? "#ff5c5c" : "#2d3544");
-  dctx.lineWidth = 2;
+  dctx.strokeStyle = !mesinNyala
+    ? (soal ? `rgba(16,185,129,${(0.55 + pulse * 0.45).toFixed(2)})` : "#2d3544")
+    : (jedaKuis ? "#f5b301" : (gigi === -1 ? "#ff5c5c" : (autopilot ? "#10b981" : "#2d3544")));
+  dctx.lineWidth = !mesinNyala ? 2.5 : 2;
   dctx.beginPath();
   dctx.roundRect(gx, gy, gw, gh, 10);
   dctx.fill(); dctx.stroke();
 
-  dctx.fillStyle = "#7c889c";
-  dctx.font = "bold 9px sans-serif";
   dctx.textAlign = "center";
   dctx.textBaseline = "middle";
-  dctx.fillText("GIGI", 180, 40);
 
-  let warnaGigi = "#f5b301";
-  if (jedaKuis) warnaGigi = "#ffd966";
-  else if (gigi === -1) warnaGigi = "#ff7676";
-  else if (tandaTimer > 0) warnaGigi = tandaWarna;
-  dctx.fillStyle = warnaGigi;
-  dctx.font = "800 36px sans-serif";
-  const simbolGigi = gigi === -1 ? "R" : (gigi === 0 ? "N" : String(gigi));
-  dctx.fillText(simbolGigi, 180, 70);
+  if (!mesinNyala && !selesaiMain) {
+    // Tombol PUSH START ENGINE di dalam kotak transmisi
+    dctx.fillStyle = "#94a3b8";
+    dctx.font = "bold 7.5px sans-serif";
+    dctx.fillText("ENGINE", 180, 38);
 
-  let subTeks = "AUTO";
-  let subWarna = "#7c889c";
-  if (jedaKuis) {
-    subTeks = "⏸ JEDA";
-    subWarna = "#ffd966";
-  } else if (gigi === -1) {
-    subTeks = "◀ MUNDUR";
-    subWarna = "#ff7676";
-  } else if (tandaTimer > 0) {
-    const panah = tandaArah > 0 ? "▲ " : (tandaArah < 0 ? "▼ " : "▶ ");
-    subTeks = panah + tandaTeks;
-    subWarna = tandaWarna;
-  } else if (gigi === 0) {
-    subTeks = "NETRAL";
-  } else if (rem) {
-    subTeks = "REM";
-    subWarna = "#ff7676";
-  } else if (!gas && v > 0.3) {
-    subTeks = "COAST";
-    subWarna = "#5dade2";
+    const cyBtn = 68, rBtn = 22;
+    const gBtn = dctx.createRadialGradient(180, cyBtn - 5, 4, 180, cyBtn, rBtn);
+    gBtn.addColorStop(0, "#10b981");
+    gBtn.addColorStop(1, "#065f46");
+    dctx.fillStyle = gBtn;
+    dctx.beginPath(); dctx.arc(180, cyBtn, rBtn, 0, Math.PI * 2); dctx.fill();
+
+    dctx.strokeStyle = `rgba(167,243,208,${(0.45 + pulse * 0.55).toFixed(2)})`;
+    dctx.lineWidth = 2.5;
+    dctx.beginPath(); dctx.arc(180, cyBtn, rBtn, 0, Math.PI * 2); dctx.stroke();
+
+    // Ikon power + label START
+    dctx.fillStyle = "#ecfdf5";
+    dctx.font = "800 10px sans-serif";
+    dctx.fillText("START", 180, cyBtn + 1);
+
+    dctx.fillStyle = soal ? "#6ee7b7" : "#64748b";
+    dctx.font = "bold 7.5px sans-serif";
+    dctx.fillText(soal ? "TEKAN" : "MEMUAT...", 180, 101);
+  } else {
+    dctx.fillStyle = "#7c889c";
+    dctx.font = "bold 9px sans-serif";
+    dctx.fillText("GIGI", 180, 40);
+
+    let warnaGigi = "#f5b301";
+    if (jedaKuis) warnaGigi = "#ffd966";
+    else if (gigi === -1) warnaGigi = "#ff7676";
+    else if (tandaTimer > 0) warnaGigi = tandaWarna;
+    dctx.fillStyle = warnaGigi;
+    dctx.font = "800 36px sans-serif";
+    const simbolGigi = gigi === -1 ? "R" : (gigi === 0 ? "N" : String(gigi));
+    dctx.fillText(simbolGigi, 180, 70);
+
+    let subTeks = autopilot ? "AUTOPILOT" : "AUTO";
+    let subWarna = autopilot ? "#10b981" : "#7c889c";
+    if (jedaKuis) {
+      subTeks = "⏸ JEDA";
+      subWarna = "#ffd966";
+    } else if (gigi === -1) {
+      subTeks = "◀ MUNDUR";
+      subWarna = "#ff7676";
+    } else if (tandaTimer > 0) {
+      const panah = tandaArah > 0 ? "▲ " : (tandaArah < 0 ? "▼ " : "▶ ");
+      subTeks = panah + tandaTeks;
+      subWarna = tandaWarna;
+    } else if (gigi === 0) {
+      subTeks = "NETRAL";
+    } else if (rem) {
+      subTeks = "REM";
+      subWarna = "#ff7676";
+    } else if (!gas && v > 0.3) {
+      subTeks = "COAST";
+      subWarna = "#5dade2";
+    }
+    dctx.fillStyle = subWarna;
+    dctx.font = "bold 8.5px sans-serif";
+    dctx.fillText(subTeks, 180, 99);
   }
-  dctx.fillStyle = subWarna;
-  dctx.font = "bold 8.5px sans-serif";
-  dctx.fillText(subTeks, 180, 99);
 
   const bx = 26, by = 132, bw = 308, bh = 5;
   dctx.fillStyle = "#1f2633";
@@ -811,10 +1034,35 @@ function gambarDashboard() {
 
 function loop(t) {
   const dt = Math.min((t - terakhir) / 1000, 0.05); terakhir = t;
+
   if (jalan) {
     waktu += dt;
     toastTimer = Math.max(0, toastTimer - dt);
+    if (autopilot && !jedaKuis) {
+      // Target kecepatan autopilot: ~72 km/jam di jalan datar, ~56 km/jam di tanjakan 6%,
+      // lalu melambat halus saat mendekati terminal (850-900 m)
+      let targetV = lereng() > 0 ? (56 / 3.6) : (72 / 3.6);
+      if (lulus && jarak >= 840) {
+        const sisa = Math.max(0, FINISH - jarak);
+        targetV = Math.max(20 / 3.6, (sisa / 60) * (72 / 3.6));
+      }
+      if (v < -0.2) {
+        gas = false; rem = true; mundur = false;
+      } else if (v < targetV - 0.6) {
+        gas = true; rem = false; mundur = false;
+      } else if (v > targetV + 1.8) {
+        gas = false; rem = true; mundur = false;
+      } else {
+        gas = false; rem = false; mundur = false;
+      }
+    }
     perbaruiTransmisi(dt);
+    if (startAnimTimer > 0) {
+      startAnimTimer = Math.max(0, startAnimTimer - dt);
+      if (v < 0.25 && !gas && !mundur) {
+        rpm = RPM_IDLE + (startAnimTimer / 0.85) * 650;
+      }
+    }
 
     let fMesin = 0, fRem = 0, fHambat = 0, fDorong = 0;
     const fLereng = MASSA * GRAV * lereng();
@@ -857,9 +1105,11 @@ function loop(t) {
     if (lulus && jarak >= FINISH) {
       jarak = FINISH;
       jalan = false;
+      selesaiMain = true;
       jedaKuis = false;
       v = 0; gigi = 0; rpm = RPM_IDLE;
       tandaTimer = 0;
+      setAutopilot(false);
       lepasTombol();
       selesai();
     }
@@ -914,9 +1164,8 @@ function selesai() {
   el("button", "Main lagi", () => location.reload());
 }
 
+requestAnimationFrame(loop);
 fetch(SOAL).then(r => r.json()).then(d => {
   soal = d.questions.find(q => q.id === "PHY006") || d.questions[0];
-  el("button", "Mulai perjalanan", () => { initAudio(); jalan = true; panel.replaceChildren(); });
-  requestAnimationFrame(loop);
 }).catch(() => el("p", "Soal tidak terbaca. Jalankan lewat python -m http.server dari folder proyek."));
 </script></body></html>
