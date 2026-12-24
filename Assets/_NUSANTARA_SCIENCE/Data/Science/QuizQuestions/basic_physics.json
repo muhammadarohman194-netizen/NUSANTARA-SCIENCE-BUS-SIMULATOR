@@ -1,0 +1,119 @@
+{
+  "database": "NusantaraScienceBasicPhysics",
+  "version": 1,
+  "language": "id",
+  "questions": [
+    {
+      "id": "PHY001",
+      "topic": "Gravity",
+      "difficulty": 1,
+      "scenario": "Bus menuruni jalan pegunungan",
+      "question": "Mengapa bus dapat bertambah cepat ketika menuruni jalan curam?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Karena komponen gaya gravitasi bekerja sepanjang lereng"
+        },
+        {
+          "id": "B",
+          "text": "Karena massa bus menghilang"
+        },
+        {
+          "id": "C",
+          "text": "Karena udara mendorong bus ke depan"
+        },
+        {
+          "id": "D",
+          "text": "Karena ban tidak memiliki gesekan"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Pada jalan menurun, sebagian gaya gravitasi bekerja sejajar permukaan lereng dan dapat mempercepat bus. Pengemudi perlu mengendalikan kecepatan.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY002",
+      "topic": "Friction",
+      "difficulty": 1,
+      "scenario": "Bus melewati jalan basah",
+      "question": "Apa yang dapat terjadi ketika gesekan antara ban dan jalan berkurang?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Traksi ban selalu meningkat"
+        },
+        {
+          "id": "B",
+          "text": "Risiko tergelincir meningkat"
+        },
+        {
+          "id": "C",
+          "text": "Massa bus menjadi nol"
+        },
+        {
+          "id": "D",
+          "text": "Mesin berhenti menghasilkan panas"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Gesekan membantu ban menghasilkan gaya pengereman dan gaya belok. Ketika traksi berkurang, risiko kehilangan kendali meningkat.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY003",
+      "topic": "KineticEnergy",
+      "difficulty": 2,
+      "scenario": "Bus mengerem dari kecepatan tinggi",
+      "question": "Apa yang terjadi pada energi kinetik bus ketika direm?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Energi kinetik berubah terutama menjadi panas pada sistem pengereman"
+        },
+        {
+          "id": "B",
+          "text": "Energi kinetik berubah menjadi massa tambahan"
+        },
+        {
+          "id": "C",
+          "text": "Energi menghilang tanpa perubahan"
+        },
+        {
+          "id": "D",
+          "text": "Energi berubah menjadi gravitasi"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Pada pengereman gesek, energi kinetik kendaraan terutama diubah menjadi energi panas pada rem dan komponen terkait.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY004",
+      "topic": "Suspension",
+      "difficulty": 1,
+      "scenario": "Bus melewati jalan berlubang",
+      "question": "Apa fungsi utama suspensi bus?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Menghilangkan massa kendaraan"
+        },
+        {
+          "id": "B",
+          "text": "Membantu menyerap guncangan dan menjaga kontak roda dengan jalan"
+        },
+        {
+          "id": "C",
+          "text": "Menambah kecepatan mesin secara otomatis"
+        },
+        {
+          "id": "D",
+          "text": "Menghentikan gaya gravitasi"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Pegas dan peredam suspensi membantu mengendalikan gerakan bodi serta menjaga roda tetap mengikuti permukaan jalan.",
+      "offlineAvailable": true
+    }
+  ]
+}

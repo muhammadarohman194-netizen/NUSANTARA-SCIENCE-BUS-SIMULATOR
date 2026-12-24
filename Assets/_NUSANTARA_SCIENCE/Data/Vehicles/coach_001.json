@@ -1,0 +1,38 @@
+{
+  "vehicleId": "NSBS-COACH-001",
+  "name": "NSBS Coach 001",
+  "category": "intercity_coach",
+  "drivetrain": "6x2",
+  "enginePosition": "rear",
+  "driveAxle": "rear",
+  "dimensionsMeters": {
+    "length": 12.0,
+    "width": 2.5,
+    "height": 3.8,
+    "wheelbase": 6.0
+  },
+  "massKg": {
+    "empty": 12000,
+    "payload": 3000,
+    "simulatedLoaded": 15000
+  },
+  "engine": {
+    "type": "turbo_diesel",
+    "idleRpm": 600,
+    "maximumRpm": 2200,
+    "maximumTorqueNm": null,
+    "status": "awaiting_verified_reference"
+  },
+  "systems": {
+    "transmission": "manual",
+    "suspension": "air",
+    "brakes": "air_brake",
+    "abs": "planned",
+    "retarder": "planned"
+  },
+  "simulation": {
+    "physicsEngine": "Unity Rigidbody",
+    "wheelSystem": "WheelCollider"
+  },
+  "dataStatus": "prototype_estimate"
+}
