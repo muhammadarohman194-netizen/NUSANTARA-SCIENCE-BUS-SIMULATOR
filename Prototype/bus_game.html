@@ -5,9 +5,11 @@
 <style>
 body{margin:0;font-family:sans-serif;background:#14161a;color:#fff;padding:12px}
 canvas{width:100%;border-radius:8px}
-button{display:block;width:100%;margin:6px 0;padding:12px;font-size:16px;text-align:left;border-radius:8px;border:0}
+button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;padding:12px;font-size:16px;text-align:left;border-radius:8px;border:0}
 </style></head><body>
 <canvas id="c" width="360" height="180"></canvas>
+<h3 id="speed">0 km/jam</h3>
+<div id="kontrol" style="display:flex;gap:8px"><button id="rem">REM</button><button id="gas">GAS</button></div>
 <div id="panel"></div>
 <script>
 const SOAL = "../Assets/_NUSANTARA_SCIENCE/Data/Science/QuizQuestions/basic_physics.json";
@@ -15,6 +17,15 @@ const ctx = document.getElementById("c").getContext("2d");
 const panel = document.getElementById("panel");
 const CHECKPOINT = 400, FINISH = 900;
 let jarak = 0, jalan = false, lulus = false, soal, terakhir = 0;
+let v = 0, gas = false, rem = false;
+const MASSA = 15000;
+for (const [id, set] of [["gas", x => gas = x], ["rem", x => rem = x]]) {
+  const b = document.getElementById(id);
+  b.style.textAlign = "center";
+  b.onpointerdown = () => set(true);
+  b.onpointerup = b.onpointercancel = b.onpointerleave = () => set(false);
+  b.oncontextmenu = e => e.preventDefault();
+}
 
 function el(tag, teks, klik) {
   const e = document.createElement(tag);
@@ -41,11 +52,15 @@ function gambar() {
 function loop(t) {
   const dt = Math.min((t - terakhir) / 1000, 0.05); terakhir = t;
   if (jalan) {
-    jarak += 80 * dt;
-    if (!lulus && jarak >= CHECKPOINT) { jarak = CHECKPOINT; jalan = false; tanya(); }
-    if (lulus && jarak >= FINISH) { jarak = FINISH; jalan = false; selesai(); }
+    const hambatan = 0.012 * MASSA * 9.80665 + 0.5 * 1.225 * 0.6 * 8 * v * v;
+    const a = (gas && !rem ? 1.5 : 0) - (rem ? 4 : 0) - (v > 0 ? hambatan / MASSA : 0);
+    v = Math.max(0, Math.min(v + a * dt, 100 / 3.6));
+    jarak += v * dt;
+    if (!lulus && jarak >= CHECKPOINT) { jarak = CHECKPOINT; jalan = false; v = 0; tanya(); }
+    if (lulus && jarak >= FINISH) { jarak = FINISH; jalan = false; v = 0; selesai(); }
   }
   gambar();
+  document.getElementById("speed").textContent = Math.round(v * 3.6) + " km/jam";
   requestAnimationFrame(loop);
 }
 
