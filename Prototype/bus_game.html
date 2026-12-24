@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bus Sains Nusantara</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#14161a;color:#fff;padding:12px}
+canvas{width:100%;border-radius:8px}
+button{display:block;width:100%;margin:6px 0;padding:12px;font-size:16px;text-align:left;border-radius:8px;border:0}
+</style></head><body>
+<canvas id="c" width="360" height="180"></canvas>
+<div id="panel"></div>
+<script>
+const SOAL = "../Assets/_NUSANTARA_SCIENCE/Data/Science/QuizQuestions/basic_physics.json";
+const ctx = document.getElementById("c").getContext("2d");
+const panel = document.getElementById("panel");
+const CHECKPOINT = 400, FINISH = 900;
+let jarak = 0, jalan = false, lulus = false, soal, terakhir = 0;
+
+function el(tag, teks, klik) {
+  const e = document.createElement(tag);
+  e.textContent = teks;
+  if (klik) e.onclick = klik;
+  panel.appendChild(e);
+}
+
+function gambar() {
+  ctx.fillStyle = "#8ecdf5"; ctx.fillRect(0, 0, 360, 180);
+  ctx.fillStyle = "#3f9b4f"; ctx.fillRect(0, 110, 360, 70);
+  ctx.fillStyle = "#444"; ctx.fillRect(0, 125, 360, 40);
+  ctx.fillStyle = "#fff";
+  for (let x = -((jarak * 3) % 60); x < 360; x += 60) ctx.fillRect(x, 143, 30, 4);
+  const gerbang = 60 + ((lulus ? FINISH : CHECKPOINT) - jarak) * 3;
+  ctx.fillStyle = lulus ? "#000" : "#e33"; ctx.fillRect(gerbang + 80, 80, 6, 75);
+  ctx.fillStyle = "#f5b301"; ctx.fillRect(40, 95, 100, 42);
+  ctx.fillStyle = "#cfefff";
+  for (let i = 0; i < 4; i++) ctx.fillRect(47 + i * 23, 101, 18, 14);
+  ctx.fillStyle = "#111";
+  for (const x of [58, 112, 130]) { ctx.beginPath(); ctx.arc(x, 138, 8, 0, 7); ctx.fill(); }
+}
+
+function loop(t) {
+  const dt = Math.min((t - terakhir) / 1000, 0.05); terakhir = t;
+  if (jalan) {
+    jarak += 80 * dt;
+    if (!lulus && jarak >= CHECKPOINT) { jarak = CHECKPOINT; jalan = false; tanya(); }
+    if (lulus && jarak >= FINISH) { jarak = FINISH; jalan = false; selesai(); }
+  }
+  gambar();
+  requestAnimationFrame(loop);
+}
+
+function tanya() {
+  panel.replaceChildren();
+  el("h3", soal.scenario);
+  el("p", soal.question);
+  [...soal.options].sort(() => Math.random() - 0.5).forEach(o =>
+    el("button", o.text, () => jawab(o.id)));
+}
+
+function jawab(id) {
+  const benar = soal.options.find(o => o.id === soal.correctOptionId);
+  const tepat = id === benar.id;
+  panel.replaceChildren();
+  el("h3", tepat ? "Benar!" : "Belum tepat. Jawaban benar: " + benar.text);
+  el("p", soal.explanation);
+  el("button", tepat ? "Jalan lagi" : "Coba lagi", () => {
+    if (!tepat) return tanya();
+    lulus = true; jalan = true; panel.replaceChildren();
+  });
+}
+
+function selesai() {
+  panel.replaceChildren();
+  el("h3", "Sampai di terminal!");
+  el("button", "Main lagi", () => location.reload());
+}
+
+fetch(SOAL).then(r => r.json()).then(d => {
+  soal = d.questions[Math.floor(Math.random() * d.questions.length)];
+  el("button", "Mulai perjalanan", () => { jalan = true; panel.replaceChildren(); });
+  requestAnimationFrame(loop);
+}).catch(() => el("p", "Soal tidak terbaca. Jalankan lewat python -m http.server dari folder proyek."));
+</script></body></html>
