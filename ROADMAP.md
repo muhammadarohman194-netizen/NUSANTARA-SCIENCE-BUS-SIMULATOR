@@ -3,7 +3,7 @@
 Simulator bus Indonesia untuk bermain sambil belajar sains.
 
 <!-- progres:mulai -->
-**Progres: ████████░░░░░░░░░░░░ 40% (12/30 tugas)**
+**Progres: ███████░░░░░░░░░░░░░ 38% (12/31 tugas)**
 <!-- progres:akhir -->
 
 Tandai tugas selesai dengan `python Tools/selesai.py <nomor>`, satu per satu.
@@ -56,6 +56,7 @@ Termux tidak bisa menjalankan Unity Editor. Mulai dari sini perlu laptop.
 - [ ] 6.3 Model bus dan lingkungan (cek lisensi aset)
 - [ ] 6.4 Lancar di HP kelas menengah
 - [ ] 6.5 Rilis APK uji coba ke teman
+- [ ] 6.6 Peta rute asli, tiap ruas jalan punya persoalan sendiri
 
 ## Nanti (setelah Tahap 6)
 Tidak dihitung dalam progres: karier, rute tambahan, Windows, Play Store,
