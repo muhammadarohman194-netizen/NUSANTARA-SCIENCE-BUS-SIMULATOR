@@ -67,7 +67,8 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   }
   #panel button{padding:9px 12px;font-size:14px;margin:4px 0}
 }
-</style></head><body>
+</style><link rel="manifest" href="../manifest.json">
+</head><body>
 <div id="app">
   <div class="stage">
     <canvas id="c" width="360" height="180"></canvas>
@@ -1358,4 +1359,5 @@ requestAnimationFrame(loop);
 fetch(SOAL).then(r => r.json()).then(d => {
   daftarSoal = d.questions || [];
 }).catch(() => el("p", "Soal tidak terbaca. Jalankan lewat python -m http.server dari folder proyek."));
-</script></body></html>
+</script><script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js");</script>
+</body></html>
