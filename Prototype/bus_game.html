@@ -82,6 +82,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   <h1>🚌 Bus Sains Nusantara</h1>
   <p>Rute Bandung – Garut</p>
   <p id="rekor"></p>
+  <p><label for="kelas">Pilih kelas: </label><select id="kelas" style="font-size:16px;padding:8px"><option value="1">Kelas 1 SD</option><option value="2">Kelas 2 SD</option><option value="3">Kelas 3 SD</option><option value="4">Kelas 4 SD</option><option value="5">Kelas 5 SD</option><option value="6">Kelas 6 SD</option></select></p>
   <button id="mulaiBtn" type="button">MULAI</button>
   <button id="caraBtn" type="button">Cara main</button>
   <ul id="caraIsi" hidden>
@@ -1520,6 +1521,18 @@ function simpanRekor(n) {
 document.getElementById("rekor").textContent = bacaRekor() ? "🏆 Skor terbaik: " + bacaRekor() : "Belum ada skor terbaik";
 
 // menu awal
+const pilihanKelas = document.getElementById("kelas");
+try { pilihanKelas.value = localStorage.getItem("kelas") || "1"; } catch (e) {}
+// 1 soal acak sesuai kelas, tidak sama dengan permainan sebelumnya
+function pilihSoalKelas() {
+  const kelas = Number(pilihanKelas.value);
+  let lalu = null;
+  try { lalu = localStorage.getItem("kuisLalu"); localStorage.setItem("kelas", kelas); } catch (e) {}
+  const sisa = daftarSoal.filter(q => q.kelas === kelas && q.id !== lalu);
+  if (!sisa.length) return;
+  CHECKPOINTS[0].id = sisa[Math.floor(Math.random() * sisa.length)].id;
+  try { localStorage.setItem("kuisLalu", CHECKPOINTS[0].id); } catch (e) {}
+}
 let pakaiAuto = false; // skor dengan AUTO tidak dicatat
 const menu = document.getElementById("menu"), menuVol = document.getElementById("menuVol");
 function samakanSuara() {
@@ -1534,6 +1547,7 @@ document.getElementById("caraBtn").onclick = () => {
 document.getElementById("mulaiBtn").onclick = () => {
   if (daftarSoal.length === 0) return; // soal belum termuat
   samakanSuara();
+  pilihSoalKelas();
   menu.hidden = true;
   nyalakanMesin();
 };

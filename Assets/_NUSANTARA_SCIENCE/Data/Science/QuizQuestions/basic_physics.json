@@ -842,6 +842,702 @@
       "correctOptionId": "C",
       "explanation": "Hambatan udara kira-kira sebanding dengan kuadrat kecepatan, sehingga bahan bakar lebih boros.",
       "offlineAvailable": true
+    },
+    {
+      "id": "SD1-1",
+      "kelas": 1,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 1 - Penumpang naik di halte",
+      "question": "Di bus ada 3 orang. Naik lagi 2 orang. Berapa orang sekarang?",
+      "options": [
+        {
+          "id": "A",
+          "text": "4"
+        },
+        {
+          "id": "B",
+          "text": "5"
+        },
+        {
+          "id": "C",
+          "text": "6"
+        },
+        {
+          "id": "D",
+          "text": "1"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "3 + 2 = 5.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD1-2",
+      "kelas": 1,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 1 - Melihat roda bus",
+      "question": "Bentuk roda bus adalah...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Segitiga"
+        },
+        {
+          "id": "B",
+          "text": "Persegi"
+        },
+        {
+          "id": "C",
+          "text": "Lingkaran"
+        },
+        {
+          "id": "D",
+          "text": "Bintang"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Roda berbentuk lingkaran sehingga bisa berputar.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD1-3",
+      "kelas": 1,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 1 - Supir membunyikan klakson",
+      "question": "Kita mendengar klakson bus dengan...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Mata"
+        },
+        {
+          "id": "B",
+          "text": "Hidung"
+        },
+        {
+          "id": "C",
+          "text": "Lidah"
+        },
+        {
+          "id": "D",
+          "text": "Telinga"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Telinga adalah indra pendengaran.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD1-4",
+      "kelas": 1,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 1 - Supir melihat jalan",
+      "question": "Kita melihat rambu jalan dengan...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Mata"
+        },
+        {
+          "id": "B",
+          "text": "Telinga"
+        },
+        {
+          "id": "C",
+          "text": "Hidung"
+        },
+        {
+          "id": "D",
+          "text": "Kulit"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Mata adalah indra penglihatan.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD2-1",
+      "kelas": 2,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 2 - Halte Cileunyi",
+      "question": "Di bus ada 25 orang. Turun 8 orang. Berapa yang masih di bus?",
+      "options": [
+        {
+          "id": "A",
+          "text": "18"
+        },
+        {
+          "id": "B",
+          "text": "33"
+        },
+        {
+          "id": "C",
+          "text": "17"
+        },
+        {
+          "id": "D",
+          "text": "13"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "25 - 8 = 17.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD2-2",
+      "kelas": 2,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 2 - Menghitung roda",
+      "question": "Ada 3 bus, tiap bus punya 6 roda. Berapa jumlah roda?",
+      "options": [
+        {
+          "id": "A",
+          "text": "9"
+        },
+        {
+          "id": "B",
+          "text": "12"
+        },
+        {
+          "id": "C",
+          "text": "24"
+        },
+        {
+          "id": "D",
+          "text": "18"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "3 x 6 = 18.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD2-3",
+      "kelas": 2,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 2 - Bus mau berangkat",
+      "question": "Agar bus yang diam bisa bergerak, diperlukan...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Dorongan atau tenaga"
+        },
+        {
+          "id": "B",
+          "text": "Warna cat"
+        },
+        {
+          "id": "C",
+          "text": "Bunyi klakson"
+        },
+        {
+          "id": "D",
+          "text": "Kaca yang bersih"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Benda diam bisa bergerak jika diberi dorongan atau tarikan.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD2-4",
+      "kelas": 2,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 2 - Hujan di perjalanan",
+      "question": "Saat hujan, jalan menjadi...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Panas"
+        },
+        {
+          "id": "B",
+          "text": "Licin"
+        },
+        {
+          "id": "C",
+          "text": "Kering"
+        },
+        {
+          "id": "D",
+          "text": "Empuk"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Air membuat jalan licin, jadi bus harus pelan.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD3-1",
+      "kelas": 3,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 3 - Membeli karcis",
+      "question": "Harga 1 karcis Rp5.000. Berapa harga 4 karcis?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Rp9.000"
+        },
+        {
+          "id": "B",
+          "text": "Rp15.000"
+        },
+        {
+          "id": "C",
+          "text": "Rp25.000"
+        },
+        {
+          "id": "D",
+          "text": "Rp20.000"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "4 x 5.000 = 20.000.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD3-2",
+      "kelas": 3,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 3 - Mengukur jarak",
+      "question": "2 kilometer sama dengan...",
+      "options": [
+        {
+          "id": "A",
+          "text": "2.000 meter"
+        },
+        {
+          "id": "B",
+          "text": "200 meter"
+        },
+        {
+          "id": "C",
+          "text": "20 meter"
+        },
+        {
+          "id": "D",
+          "text": "20.000 meter"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "1 kilometer = 1.000 meter.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD3-3",
+      "kelas": 3,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 3 - Mesin bus menyala",
+      "question": "Energi bus diesel berasal dari...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Air hujan"
+        },
+        {
+          "id": "B",
+          "text": "Solar"
+        },
+        {
+          "id": "C",
+          "text": "Pasir"
+        },
+        {
+          "id": "D",
+          "text": "Kaca"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Solar adalah bahan bakar yang menyimpan energi.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD3-4",
+      "kelas": 3,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 3 - Lampu bus menyala",
+      "question": "Lampu bus mengubah energi listrik menjadi...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Air"
+        },
+        {
+          "id": "B",
+          "text": "Tanah"
+        },
+        {
+          "id": "C",
+          "text": "Cahaya"
+        },
+        {
+          "id": "D",
+          "text": "Angin"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Lampu mengubah energi listrik menjadi cahaya dan sedikit panas.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD4-1",
+      "kelas": 4,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 4 - Kursi bus",
+      "question": "Bus punya 12 baris dengan 4 kursi tiap baris. Berapa kursinya?",
+      "options": [
+        {
+          "id": "A",
+          "text": "48"
+        },
+        {
+          "id": "B",
+          "text": "16"
+        },
+        {
+          "id": "C",
+          "text": "36"
+        },
+        {
+          "id": "D",
+          "text": "44"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "12 x 4 = 48.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD4-2",
+      "kelas": 4,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 4 - Jadwal bus",
+      "question": "Bus berangkat pukul 07.45 dan perjalanan 2 jam 30 menit. Pukul berapa tiba?",
+      "options": [
+        {
+          "id": "A",
+          "text": "09.75"
+        },
+        {
+          "id": "B",
+          "text": "10.15"
+        },
+        {
+          "id": "C",
+          "text": "09.15"
+        },
+        {
+          "id": "D",
+          "text": "10.45"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "07.45 + 2 jam = 09.45, ditambah 30 menit = 10.15.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD4-3",
+      "kelas": 4,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 4 - Bus mengerem",
+      "question": "Gaya antara ban dan jalan yang membantu bus berhenti disebut...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Gaya magnet"
+        },
+        {
+          "id": "B",
+          "text": "Gaya pegas"
+        },
+        {
+          "id": "C",
+          "text": "Gaya gesek"
+        },
+        {
+          "id": "D",
+          "text": "Gaya listrik"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Gaya gesek melawan gerak ban di atas jalan.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD4-4",
+      "kelas": 4,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 4 - Tanjakan Nagreg",
+      "question": "Gaya yang menarik bus ke bawah saat menanjak adalah...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Magnet"
+        },
+        {
+          "id": "B",
+          "text": "Listrik"
+        },
+        {
+          "id": "C",
+          "text": "Pegas"
+        },
+        {
+          "id": "D",
+          "text": "Gravitasi"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Gravitasi menarik semua benda ke arah pusat bumi.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD5-1",
+      "kelas": 5,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 5 - Menghitung kecepatan",
+      "question": "Bus menempuh 120 km dalam 3 jam. Kecepatan rata-ratanya?",
+      "options": [
+        {
+          "id": "A",
+          "text": "60 km/jam"
+        },
+        {
+          "id": "B",
+          "text": "40 km/jam"
+        },
+        {
+          "id": "C",
+          "text": "117 km/jam"
+        },
+        {
+          "id": "D",
+          "text": "360 km/jam"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "120 dibagi 3 = 40 km/jam.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD5-2",
+      "kelas": 5,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 5 - Isi bus",
+      "question": "Dari 40 kursi, 75% terisi. Berapa kursi terisi?",
+      "options": [
+        {
+          "id": "A",
+          "text": "35"
+        },
+        {
+          "id": "B",
+          "text": "25"
+        },
+        {
+          "id": "C",
+          "text": "30"
+        },
+        {
+          "id": "D",
+          "text": "75"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "75% x 40 = 30.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD5-3",
+      "kelas": 5,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 5 - Gas dari knalpot",
+      "question": "Pohon di tepi jalan membantu udara karena menyerap...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Oksigen"
+        },
+        {
+          "id": "B",
+          "text": "Solar"
+        },
+        {
+          "id": "C",
+          "text": "Besi"
+        },
+        {
+          "id": "D",
+          "text": "Karbon dioksida"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Saat fotosintesis, tumbuhan menyerap karbon dioksida dan melepas oksigen.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD5-4",
+      "kelas": 5,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 5 - Klakson dan telinga",
+      "question": "Bunyi klakson sampai ke telinga melalui...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Udara yang bergetar"
+        },
+        {
+          "id": "B",
+          "text": "Ruang hampa"
+        },
+        {
+          "id": "C",
+          "text": "Cahaya lampu"
+        },
+        {
+          "id": "D",
+          "text": "Gaya gravitasi"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Bunyi merambat melalui medium, misalnya udara.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD6-1",
+      "kelas": 6,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 6 - Membaca peta",
+      "question": "Skala peta 1 : 100.000. Jarak di peta 5 cm sama dengan...",
+      "options": [
+        {
+          "id": "A",
+          "text": "50 km"
+        },
+        {
+          "id": "B",
+          "text": "500 m"
+        },
+        {
+          "id": "C",
+          "text": "5 km"
+        },
+        {
+          "id": "D",
+          "text": "0,5 km"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "5 x 100.000 = 500.000 cm = 5 km.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD6-2",
+      "kelas": 6,
+      "topic": "Matematika",
+      "difficulty": 1,
+      "scenario": "Kelas 6 - Keliling roda",
+      "question": "Roda berdiameter 1 m. Kelilingnya kira-kira... (pi = 3,14)",
+      "options": [
+        {
+          "id": "A",
+          "text": "1 m"
+        },
+        {
+          "id": "B",
+          "text": "6,28 m"
+        },
+        {
+          "id": "C",
+          "text": "0,79 m"
+        },
+        {
+          "id": "D",
+          "text": "3,14 m"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Keliling = pi x diameter = 3,14 m.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD6-3",
+      "kelas": 6,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 6 - Kelistrikan bus",
+      "question": "Jika satu lampu pada rangkaian paralel putus, lampu lainnya...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Tetap menyala"
+        },
+        {
+          "id": "B",
+          "text": "Ikut padam"
+        },
+        {
+          "id": "C",
+          "text": "Meledak"
+        },
+        {
+          "id": "D",
+          "text": "Berubah warna"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Pada rangkaian paralel, tiap lampu punya jalur arus sendiri.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "SD6-4",
+      "kelas": 6,
+      "topic": "IPA",
+      "difficulty": 1,
+      "scenario": "Kelas 6 - Perjalanan malam",
+      "question": "Siang dan malam terjadi karena...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Revolusi bulan"
+        },
+        {
+          "id": "B",
+          "text": "Rotasi bumi"
+        },
+        {
+          "id": "C",
+          "text": "Awan bergerak"
+        },
+        {
+          "id": "D",
+          "text": "Matahari padam"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Bumi berputar pada porosnya, sehingga sisi yang menghadap matahari bergantian.",
+      "offlineAvailable": true
     }
   ]
 }
