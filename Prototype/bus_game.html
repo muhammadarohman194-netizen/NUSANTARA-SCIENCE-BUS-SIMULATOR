@@ -148,6 +148,13 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
 #petaSvg .pin.aktif .pin-lbl{fill:#fef08a}
 #petaInfo{margin-top:5px;font-size:12px;color:#e0f2fe;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
 #petaInfo small{color:#7dd3fc;font-weight:600}
+
+#bengkel .bk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+#bengkel .bk-stat{background:#0f172a;border:1px solid #334155;border-radius:9px;padding:7px 4px}
+#bengkel .bk-stat b{display:block;font-size:15px;color:#4ade80}
+#bengkel .bk-stat small{font-size:10.5px;color:#94a3b8}
+#bengkel .lv-bar{height:5px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:4px;border:1px solid #334155}
+#bengkel .lv-fill{height:100%;background:linear-gradient(90deg,#22c55e,#facc15);border-radius:99px;transition:width .2s}
 </style><link rel="manifest" href="../manifest.json">
 </head><body>
 <div id="menu"><div class="isi">
@@ -390,11 +397,20 @@ const SPEEDO_LIST = [
   { id: "ungu", nama: "Ungu Cyber", hex: "#c084fc", glow: "rgba(192,132,252,0.45)", jarum: "#f472b6", bezel: "#4c1d95", lcd: "#10081c", harga: 150 },
   { id: "putih", nama: "Putih Ice", hex: "#f1f5f9", glow: "rgba(241,245,249,0.4)", jarum: "#38bdf8", bezel: "#64748b", lcd: "#0b1120", harga: 100 }
 ];
+const SPEEDO_BG_LIST = [
+  { id: "gelap", nama: "Hitam Carbon", hex: "#0b0f17", dial1: "#1f2937", dial2: "#0f172a", dial3: "#05070b", harga: 0 },
+  { id: "biru", nama: "Biru Midnight", hex: "#071a33", dial1: "#12345e", dial2: "#091e3a", dial3: "#040d1a", harga: 100 },
+  { id: "merah", nama: "Merah Gelap", hex: "#2a0a0a", dial1: "#521616", dial2: "#2b0b0b", dial3: "#120404", harga: 120 },
+  { id: "hijau", nama: "Hijau Zamrud", hex: "#062118", dial1: "#114533", dial2: "#08291d", dial3: "#03120c", harga: 120 },
+  { id: "ungu", nama: "Ungu Nebula", hex: "#1b0d2e", dial1: "#3b1c63", dial2: "#1d0f33", dial3: "#0c0517", harga: 140 },
+  { id: "emas", nama: "Emas Gelap", hex: "#241906", dial1: "#4d350b", dial2: "#291c06", dial3: "#120c02", harga: 160 }
+];
+const MAX_PERF_LV = 12;
 const MODIF_PERF = [
-  { key: "mesin", nama: "Mesin & Turbo", desc: "Menambah torsi & akselerasi", biaya: [200, 350, 550] },
-  { key: "gigi", nama: "Transmisi & Final Gear", desc: "Tarikan lebih responsif & top speed naik", biaya: [180, 320, 500] },
-  { key: "rem", nama: "Rem & Ban Racing", desc: "Pengereman lebih pakem di aspal basah", biaya: [150, 280, 450] },
-  { key: "bobot", nama: "Aero & Ringankan Bobot", desc: "Kurangi massa & hambatan angin", biaya: [200, 350, 550] }
+  { key: "mesin", nama: "Mesin & Turbo", desc: "Torsi +11% & Top Speed +3.5% / Lv", biaya: [180, 240, 320, 410, 520, 640, 780, 930, 1100, 1280, 1480, 1700] },
+  { key: "gigi", nama: "Transmisi & Final Gear", desc: "Akselerasi & Top Speed +5.5% / Lv", biaya: [160, 220, 300, 390, 490, 600, 730, 870, 1030, 1200, 1390, 1600] },
+  { key: "rem", nama: "Rem & Ban Racing", desc: "Daya pengereman +12% / Lv", biaya: [140, 200, 270, 350, 440, 540, 660, 790, 930, 1090, 1260, 1450] },
+  { key: "bobot", nama: "Aero & Ringankan Bobot", desc: "Bobot -3.5% & Top Speed +2% / Lv", biaya: [170, 230, 310, 400, 500, 620, 750, 900, 1060, 1240, 1430, 1650] }
 ];
 
 function defaultGarasi() {
@@ -408,11 +424,13 @@ function defaultGarasi() {
     lampu: "kuning",
     spoiler: "standar",
     speedo: "cyan",
+    speedoBg: "gelap",
     ownedCat: ["kuning"],
     ownedVelg: ["silver"],
     ownedLampu: ["kuning"],
     ownedSpoiler: ["standar"],
-    ownedSpeedo: ["cyan"]
+    ownedSpeedo: ["cyan"],
+    ownedSpeedoBg: ["gelap"]
   };
 }
 function muatGarasi() {
@@ -427,7 +445,8 @@ function muatGarasi() {
       ownedVelg: Array.isArray(raw.ownedVelg) ? raw.ownedVelg : d.ownedVelg,
       ownedLampu: Array.isArray(raw.ownedLampu) ? raw.ownedLampu : d.ownedLampu,
       ownedSpoiler: Array.isArray(raw.ownedSpoiler) ? raw.ownedSpoiler : d.ownedSpoiler,
-      ownedSpeedo: Array.isArray(raw.ownedSpeedo) ? raw.ownedSpeedo : d.ownedSpeedo
+      ownedSpeedo: Array.isArray(raw.ownedSpeedo) ? raw.ownedSpeedo : d.ownedSpeedo,
+      ownedSpeedoBg: Array.isArray(raw.ownedSpeedoBg) ? raw.ownedSpeedoBg : d.ownedSpeedoBg
     };
   } catch (e) { return defaultGarasi(); }
 }
@@ -462,18 +481,20 @@ function terapkanKendaraanDanModif() {
   const gLv = garasi.perf.gigi || 0;
   const rLv = garasi.perf.rem || 0;
   const bLv = garasi.perf.bobot || 0;
-  MASSA = vehAktif.massa * (1 - bLv * 0.07);
-  T_MAX = vehAktif.torsi * (1 + mLv * 0.14);
-  AERO = vehAktif.aero * (1 - bLv * 0.09);
+  MASSA = Math.max(vehAktif.massa * 0.55, vehAktif.massa * (1 - bLv * 0.035));
+  T_MAX = vehAktif.torsi * (1 + mLv * 0.11);
+  AERO = Math.max(vehAktif.aero * 0.45, vehAktif.aero * (1 - bLv * 0.045));
   GIGI_RASIO = [...vehAktif.gigiRasio];
   GIGI_REV = vehAktif.gigiRev;
-  FINAL_DRIVE = vehAktif.finalDrive * (1 + gLv * 0.04);
+  FINAL_DRIVE = vehAktif.finalDrive * (1 + gLv * 0.035);
   R_RODA = vehAktif.rRoda;
   RPM_IDLE = vehAktif.rpmIdle;
   RPM_REDLINE = vehAktif.rpmRedline;
-  V_MAX = vehAktif.vmax * (1 + gLv * 0.06 + mLv * 0.03);
+  V_MAX = vehAktif.vmax * (1 + gLv * 0.055 + mLv * 0.035 + bLv * 0.02);
   V_REV_MAX = vehAktif.vrev;
-  REM_MULT = 1 + rLv * 0.16;
+  REM_MULT = 1 + rLv * 0.12;
+  const bgSp = SPEEDO_BG_LIST.find(b => b.id === garasi.speedoBg) || SPEEDO_BG_LIST[0];
+  if (dashCanvas) dashCanvas.style.background = bgSp.hex;
   NAMA_HALTE = petaAktif.halte;
   CHECKPOINTS[0].label = petaAktif.labelTanjakan;
   const mj = document.getElementById("menuJudul");
@@ -1689,11 +1710,12 @@ function gambarDial(cx, cy, r, nilai, maks, label, warnaAktif, zonaMerahMulai, l
   dctx.fillStyle = bezGrad;
   dctx.beginPath(); dctx.arc(cx, cy, r + 2, 0, Math.PI * 2); dctx.fill();
 
-  // Muka dial radial gelap
+  // Muka dial radial sesuai warna latar speedometer di Bengkel
+  const bgSp = SPEEDO_BG_LIST.find(b => b.id === garasi.speedoBg) || SPEEDO_BG_LIST[0];
   const grad = dctx.createRadialGradient(cx, cy - 10, 4, cx, cy, r - 1);
-  grad.addColorStop(0, "#1f2937");
-  grad.addColorStop(0.68, "#0f172a");
-  grad.addColorStop(1, "#05070b");
+  grad.addColorStop(0, bgSp.dial1);
+  grad.addColorStop(0.68, bgSp.dial2);
+  grad.addColorStop(1, bgSp.dial3);
   dctx.fillStyle = grad;
   dctx.beginPath(); dctx.arc(cx, cy, r - 1, 0, Math.PI * 2); dctx.fill();
 
@@ -1804,7 +1826,9 @@ function gambarDashboard() {
 
   const temaSp = SPEEDO_LIST.find(t => t.id === garasi.speedo) || SPEEDO_LIST[0];
   const rMaxD = vehAktif.rpmMaxDial, rStepD = vehAktif.rpmStepDial;
-  const kMaxD = vehAktif.kmhMaxDial, kStepD = vehAktif.kmhStepDial;
+  const topKmh = V_MAX * 3.6;
+  const kMaxD = Math.max(vehAktif.kmhMaxDial, Math.ceil((topKmh + 15) / 40) * 40);
+  const kStepD = Math.max(20, Math.round(kMaxD / 4));
   const warnaRpm = rpmTampil >= RPM_REDLINE * 0.88 ? "#ef4444" : (rpmTampil >= RPM_REDLINE * 0.72 ? "#f5b301" : temaSp.hex);
   gambarDial(70, 70, 56, rpmTampil, rMaxD, "x1000 RPM", warnaRpm, RPM_REDLINE * 0.88, rStepD, 1000, Math.round(rpmTampil), temaSp);
 
@@ -2166,16 +2190,30 @@ function renderBengkel() {
   document.getElementById("menuKoin").textContent = String(garasi.koin);
   bkBody.replaceChildren();
 
-  // Performa
+  // Kartu Statistik Kendaraan (real-time Top Speed km/jam!)
+  const cardS = document.createElement("div"); cardS.className = "bk-card";
+  const estTop = Math.round(V_MAX * 3.6);
+  const estBase = Math.round(vehAktif.vmax * 3.6);
+  const naikKmh = estTop - estBase;
+  cardS.innerHTML = `<h3>📊 Performa ${vehAktif.nama}</h3>
+    <div class="bk-stats">
+      <div class="bk-stat"><b>${estTop} km/j</b><small>Top Speed ${naikKmh > 0 ? "(+" + naikKmh + ")" : ""}</small></div>
+      <div class="bk-stat"><b>${Math.round(T_MAX)} Nm</b><small>Torsi Mesin</small></div>
+      <div class="bk-stat"><b>${Math.round(MASSA)} kg</b><small>Bobot</small></div>
+    </div>`;
+  bkBody.appendChild(cardS);
+
+  // Performa (sampai Lv 12 max)
   const cardP = document.createElement("div"); cardP.className = "bk-card";
-  cardP.innerHTML = "<h3>⚡ Modifikasi Performa</h3>";
+  cardP.innerHTML = `<h3>⚡ Modifikasi Performa (Maks Lv ${MAX_PERF_LV})</h3>`;
   for (const m of MODIF_PERF) {
     const lv = garasi.perf[m.key] || 0;
-    const maks = lv >= 3;
+    const maks = lv >= MAX_PERF_LV;
     const harga = maks ? 0 : m.biaya[lv];
+    const pct = Math.round((lv / MAX_PERF_LV) * 100);
     const row = document.createElement("div"); row.className = "bk-item";
-    const info = document.createElement("div"); info.className = "bk-info";
-    info.innerHTML = `<b>${m.nama}</b> (Lv ${lv}/3)<small>${m.desc}</small>`;
+    const info = document.createElement("div"); info.className = "bk-info"; info.style.flex = "1";
+    info.innerHTML = `<b>${m.nama}</b> (Lv ${lv}/${MAX_PERF_LV})<small>${m.desc}</small><div class="lv-bar"><div class="lv-fill" style="width:${pct}%"></div></div>`;
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "bk-buy";
     btn.textContent = maks ? "MAKS" : `🪙 ${harga}`;
     btn.disabled = maks || garasi.koin < harga;
@@ -2232,6 +2270,7 @@ function renderBengkel() {
   buatCardSwatch("💡 Lampu Depan", LAMPU_LIST, "lampu", "ownedLampu", true);
   buatCardSwatch("🪽 Spoiler", SPOILER_LIST, "spoiler", "ownedSpoiler", false);
   buatCardSwatch("⏱️ Warna Speedometer", SPEEDO_LIST, "speedo", "ownedSpeedo", true);
+  buatCardSwatch("🖼️ Latar Belakang Speedometer", SPEEDO_BG_LIST, "speedoBg", "ownedSpeedoBg", true);
 }
 
 document.getElementById("bengkelBtn").onclick = () => {
