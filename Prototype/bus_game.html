@@ -14,16 +14,47 @@ canvas{width:100%;height:auto;border-radius:8px;display:block}
 .top-btns button{width:auto;margin:0;padding:6px 10px;font-size:14px;border-radius:99px;background:rgba(20,22,26,0.75);color:#fff;border:1px solid rgba(255,255,255,0.22);cursor:pointer;line-height:1;touch-action:manipulation}
 .side{display:flex;flex-direction:column;gap:8px;min-width:0}
 #dash{margin:0;background:#0d1015;border:1px solid #262c36;border-radius:12px;box-shadow:inset 0 0 24px rgba(0,0,0,0.75)}
-#kontrol{display:flex;gap:8px;margin:0}
-#kontrol button{flex:1;padding:14px 8px;font-size:15px;font-weight:700;text-align:center;border-radius:8px;border:0;touch-action:none;user-select:none;cursor:pointer;margin:0}
-#autoBtn{flex:0.85;background:#2563eb;color:#fff;transition:background .15s,box-shadow .15s}
-#autoBtn.aktif{background:#10b981;color:#052e16;box-shadow:0 0 12px rgba(16,185,129,0.65)}
-#mundur{background:#d97706;color:#fff}
-#rem{background:#d93829;color:#fff}
-#gas{background:#27ae60;color:#fff}
-#mundur:active,#mundur.tekan{background:#f59e0b}
-#rem:active,#rem.tekan{background:#ff5342}
-#gas:active,#gas.tekan{background:#34d075}
+#kontrol{display:flex;align-items:stretch;gap:8px;margin:0}
+#kontrol button{flex:1;padding:10px 6px;font-size:13px;font-weight:800;text-align:center;border-radius:10px;border:0;touch-action:none;user-select:none;cursor:pointer;margin:0}
+#autoBtn{flex:0.78;background:#1e3a8a;color:#dbeafe;border:1px solid #3b82f6;transition:background .15s,box-shadow .15s}
+#autoBtn.aktif{background:#10b981;color:#052e16;border-color:#6ee7b7;box-shadow:0 0 12px rgba(16,185,129,0.65)}
+#mundur{
+  flex:0.88;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:linear-gradient(180deg,#1f2937,#0f172a);color:#e2e8f0;border:2px solid #475569;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,0.6);transition:border-color .15s,background .15s
+}
+#mundur.mode-r{border-color:#ef4444;background:linear-gradient(180deg,#450a0a,#1f0707);box-shadow:0 0 10px rgba(239,68,68,0.45),inset 0 2px 5px rgba(0,0,0,0.6)}
+#mundur .dr-row{display:flex;gap:4px;width:100%;justify-content:center;font-size:12px}
+#mundur .dr-row span{padding:2px 7px;border-radius:5px;background:#0b1220;color:#64748b;font-weight:800}
+#mundur .dr-row span.on-d{background:#16a34a;color:#052e16}
+#mundur .dr-row span.on-r{background:#ef4444;color:#fff}
+#mundur .dr-sub{font-size:9px;letter-spacing:.5px;color:#94a3b8}
+/* Pedal REM & GAS bergaya logam beralur */
+#rem,#gas{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  min-height:66px;padding:8px 6px 6px;border-radius:10px 10px 14px 14px;
+  border:2px solid #475569;color:#f8fafc;
+  box-shadow:0 4px 0 #090d14,inset 0 2px 4px rgba(255,255,255,0.2);
+  transition:transform .06s ease,box-shadow .06s ease
+}
+#rem{
+  flex:0.95;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,0.34) 0 4px,transparent 4px 10px),
+    linear-gradient(180deg,#b91c1c,#7f1d1d);
+  border-color:#f87171
+}
+#gas{
+  flex:1.15;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,0.30) 0 4px,transparent 4px 10px),
+    linear-gradient(180deg,#15803d,#14532d);
+  border-color:#4ade80
+}
+#rem:active,#rem.tekan,#gas:active,#gas.tekan{transform:translateY(3px) scale(0.98);box-shadow:0 1px 0 #090d14,inset 0 3px 6px rgba(0,0,0,0.45)}
+#rem.tekan{background:repeating-linear-gradient(0deg,rgba(0,0,0,0.28) 0 4px,transparent 4px 10px),linear-gradient(180deg,#dc2626,#991b1b)}
+#gas.tekan{background:repeating-linear-gradient(0deg,rgba(0,0,0,0.24) 0 4px,transparent 4px 10px),linear-gradient(180deg,#16a34a,#166534)}
+.pedal-icon{font-size:10px;letter-spacing:.6px;opacity:.92;background:rgba(0,0,0,0.45);padding:2px 7px;border-radius:99px}
 button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;padding:12px;font-size:16px;text-align:left;border-radius:8px;border:0;cursor:pointer}
 #panel:empty{display:none}
 #panel h3{margin:4px 0 6px;font-size:15px}
@@ -88,7 +119,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   <ul id="caraIsi" hidden>
     <li>Tahan <b>GAS</b> untuk jalan, <b>REM</b> untuk berhenti. Gigi pindah otomatis.</li>
     <li>Pelankan di bawah <b>15 km/jam</b> di halte supaya penumpang naik.</li>
-    <li>Halte kebablasan? Tekan <b>MUNDUR</b> pelan.</li>
+    <li>Halte kebablasan? Geser tuas <b>D / R</b> ke <b>R</b> lalu injak pedal <b>GAS</b> pelan.</li>
     <li>Lepas GAS dulu sebelum mengerem. REM di atas 50 km/jam mengurangi kenyamanan.</li>
     <li>Di tanjakan Nagreg ada 1 kuis. Jawab benar untuk lanjut.</li>
     <li><b>AUTO</b> membuat bus jalan sendiri.</li>
@@ -105,7 +136,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   </div>
   <div class="side">
     <canvas id="dash" width="360" height="148"></canvas>
-    <div id="kontrol"><button id="autoBtn" type="button">AUTO</button><button id="mundur">MUNDUR</button><button id="rem">REM</button><button id="gas">GAS</button></div>
+    <div id="kontrol"><button id="autoBtn" type="button">AUTO</button><button id="mundur" type="button" aria-label="Tuas Maju Mundur"><div class="dr-row"><span id="tagD" class="on-d">D</span><span id="tagR">R</span></div><div class="dr-sub" id="drSub">MAJU</div></button><button id="rem" type="button"><span class="pedal-icon">REM</span></button><button id="gas" type="button"><span class="pedal-icon">GAS</span></button></div>
     <div class="vol-bar"><label for="volSlider">Suara</label><input id="volSlider" type="range" min="0" max="200" step="5" value="140"><span id="volText">140%</span></div>
   </div>
   <div id="panel"></div>
@@ -122,6 +153,9 @@ const volSlider = document.getElementById("volSlider");
 const volText = document.getElementById("volText");
 const btnAuto = document.getElementById("autoBtn");
 const btnMundur = document.getElementById("mundur");
+const tagD = document.getElementById("tagD");
+const tagR = document.getElementById("tagR");
+const drSub = document.getElementById("drSub");
 const btnGas = document.getElementById("gas");
 const btnRem = document.getElementById("rem");
 
@@ -193,7 +227,7 @@ let skorBenar = 0, totalSalah = 0, penumpang = 2; // mulai dengan 2 penumpang aw
 // skor: halte disinggahi, kenyamanan (rem mendadak), dan kuis
 let halteSinggah = 0, nyaman = 100, remSebelum = false;
 const BATAS_HALTE = 15 / 3.6, BATAS_REM = 50 / 3.6;
-let v = 0, gas = false, rem = false, mundur = false;
+let v = 0, gas = false, rem = false, mundur = false, modeMundur = false;
 let gigi = 0, rpm = 0;
 let rpmTampil = 0, kmhTampil = 0;
 let jedaGigi = 0, koplingTimer = 0, startAnimTimer = 0;
@@ -481,7 +515,7 @@ function updateAudio(dt) {
     return;
   }
 
-  const bebanGas = (gas || (mundur && gigi === -1)) && !rem && koplingTimer <= 0;
+  const bebanGas = gas && !rem && koplingTimer <= 0 && ((gigi === -1 && modeMundur) || (gigi > 0 && !modeMundur));
   if (bebanGas) revBoost = Math.min(1, revBoost + dt * 5.2);
   else revBoost = Math.max(0, revBoost - dt * 3.1);
   const soundRpm = rpm + revBoost * 680;
@@ -575,6 +609,7 @@ function setAutopilot(aktif, pesan) {
   autopilot = aktif;
   btnAuto.classList.toggle("aktif", autopilot);
   btnAuto.textContent = autopilot ? "AUTO ON" : "AUTO";
+  if (autopilot && modeMundur) setModeMundur(false, false);
   if (pesan) { toastTeks = pesan; toastTimer = 1.6; }
 }
 
@@ -613,11 +648,34 @@ btnAuto.onclick = () => {
   if (mesinNyala) setAutopilot(!autopilot, !autopilot ? "AUTOPILOT ON" : "AUTOPILOT OFF");
 };
 
+function updateTuasDR() {
+  tagD.className = modeMundur ? "" : "on-d";
+  tagR.className = modeMundur ? "on-r" : "";
+  drSub.textContent = modeMundur ? "MUNDUR" : "MAJU";
+  btnMundur.classList.toggle("mode-r", modeMundur);
+}
+
+function setModeMundur(aktif, pengumuman = true) {
+  modeMundur = aktif;
+  mundur = aktif && gas;
+  updateTuasDR();
+  if (pengumuman && mesinNyala && jalan) {
+    bunyiTransisiGigi(0);
+    toastTeks = aktif ? "POSISI R (MUNDUR)" : "POSISI D (MAJU)";
+    toastTimer = 1.2;
+  }
+}
+
+btnMundur.onclick = () => {
+  initAudio();
+  if (autopilot) setAutopilot(false, "MANUAL");
+  setModeMundur(!modeMundur);
+};
+
 function lepasTombol() {
   gas = false; rem = false; mundur = false;
   btnGas.classList.remove("tekan");
   btnRem.classList.remove("tekan");
-  btnMundur.classList.remove("tekan");
 }
 
 function setKontrol(b, set) {
@@ -627,21 +685,19 @@ function setKontrol(b, set) {
   b.onpointerup = b.onpointercancel = b.onpointerleave = off;
   b.oncontextmenu = e => e.preventDefault();
 }
-setKontrol(btnMundur, x => mundur = x);
-setKontrol(btnGas, x => gas = x);
+setKontrol(btnGas, x => { gas = x; mundur = modeMundur && x; });
 setKontrol(btnRem, x => rem = x);
 
 window.addEventListener("keydown", e => {
   if (e.key === "Enter" && !mesinNyala && !selesaiMain && daftarSoal.length > 0) { nyalakanMesin(); return; }
   if (e.key === "a" || e.key === "A") { btnAuto.click(); return; }
-  if (e.key === "ArrowRight" || e.key === "w" || e.key === "W") { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); gas = true; btnGas.classList.add("tekan"); }
+  if (e.key === "ArrowRight" || e.key === "w" || e.key === "W") { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); gas = true; mundur = modeMundur; btnGas.classList.add("tekan"); }
   if (e.key === "ArrowLeft" || e.key === "s" || e.key === "S" || e.key === " ") { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); rem = true; btnRem.classList.add("tekan"); }
-  if (e.key === "ArrowDown" || e.key === "r" || e.key === "R") { initAudio(); if (autopilot) setAutopilot(false, "MANUAL"); mundur = true; btnMundur.classList.add("tekan"); }
+  if ((e.key === "ArrowDown" || e.key === "r" || e.key === "R") && !e.repeat) { btnMundur.click(); }
 });
 window.addEventListener("keyup", e => {
-  if (e.key === "ArrowRight" || e.key === "w" || e.key === "W") { gas = false; btnGas.classList.remove("tekan"); }
+  if (e.key === "ArrowRight" || e.key === "w" || e.key === "W") { gas = false; mundur = false; btnGas.classList.remove("tekan"); }
   if (e.key === "ArrowLeft" || e.key === "s" || e.key === "S" || e.key === " ") { rem = false; btnRem.classList.remove("tekan"); }
-  if (e.key === "ArrowDown" || e.key === "r" || e.key === "R") { mundur = false; btnMundur.classList.remove("tekan"); }
 });
 
 function el(tag, teks, klik) {
@@ -761,22 +817,32 @@ function perbaruiTransmisi(dt) {
   koplingTimer = Math.max(0, koplingTimer - dt);
   tandaTimer = Math.max(0, tandaTimer - dt);
 
-  if (mundur && !rem && !gas && v <= 0.3) {
-    if (gigi !== -1) pindahGigi(-1, "MUNDUR", "#ff7676");
+  // Mode tuas R (Mundur): tahan di gigi R sampai pengemudi memindah tuas ke D
+  if (modeMundur) {
+    if (v <= 0.35 && gigi !== -1) pindahGigi(-1, "MUNDUR", "#ff7676");
+    if (gigi === -1) {
+      rpm = hitungRpm(v, gigi);
+      return;
+    }
+    // Masih bergerak maju -> turunkan gigi saat mengerem menuju berhenti
     rpm = hitungRpm(v, gigi);
-    return;
-  }
-
-  if (gigi === -1) {
-    rpm = hitungRpm(v, gigi);
-    if (!mundur && Math.abs(v) < 0.25) {
-      pindahGigi(0, "NETRAL", "#9aa4b2");
-      rpm = RPM_IDLE;
+    if (jedaGigi <= 0 && gigi > 1 && rpm < 1650) {
+      pindahGigi(gigi - 1, "REM", "#f39c12");
     }
     return;
   }
 
-  if (Math.abs(v) < 0.25 && !gas && !mundur) {
+  // Tuas sudah dipindah kembali ke D dari posisi R
+  if (gigi === -1) {
+    rpm = hitungRpm(v, gigi);
+    if (v >= -0.3) {
+      pindahGigi(gas && !rem ? 1 : 0, gas && !rem ? "MAJU" : "NETRAL", gas && !rem ? "#2ecc71" : "#9aa4b2");
+      rpm = gas && !rem ? hitungRpm(v, gigi) : RPM_IDLE;
+    }
+    return;
+  }
+
+  if (Math.abs(v) < 0.25 && !gas) {
     if (gigi !== 0 && jedaGigi <= 0) pindahGigi(0, "NETRAL", "#9aa4b2");
     rpm = RPM_IDLE;
     return;
@@ -791,7 +857,7 @@ function perbaruiTransmisi(dt) {
   rpm = hitungRpm(v, gigi);
   if (jedaGigi > 0 || gigi <= 0) return;
 
-  if (gas && !rem && !mundur) {
+  if (gas && !rem) {
     const batasNaik = nanjak ? 2320 : 2080;
     const rpmNext = gigi < 6 ? hitungRpm(v, gigi + 1) : 0;
     const amanNaik = nanjak ? rpmNext >= 1780 : rpmNext >= 1250;
@@ -1226,7 +1292,7 @@ function gambar() {
   }
 }
 
-function gambarDial(cx, cy, r, nilai, maks, label, warnaAktif, zonaMerahMulai, langkahMajor, bagiSkala) {
+function gambarDial(cx, cy, r, nilai, maks, label, warnaAktif, zonaMerahMulai, langkahMajor, bagiSkala, tampilDigital, badgeAtas) {
   const start = Math.PI * 0.78, end = Math.PI * 2.22, sweep = end - start;
   const rasio = Math.max(0, Math.min(1, nilai / maks));
   const sudutJarum = start + sweep * rasio;
@@ -1273,9 +1339,31 @@ function gambarDial(cx, cy, r, nilai, maks, label, warnaAktif, zonaMerahMulai, l
     }
   }
 
-  dctx.fillStyle = "#8a95a8"; dctx.font = "bold 9px sans-serif";
+  // Kotak indikator angka digital di dalam masing-masing speedometer
+  dctx.fillStyle = "#090d14";
+  dctx.strokeStyle = "#263042";
+  dctx.lineWidth = 1.2;
+  dctx.beginPath();
+  dctx.roundRect(cx - 21, cy + r * 0.25, 42, 16, 4);
+  dctx.fill(); dctx.stroke();
+
+  dctx.fillStyle = warnaAktif;
+  dctx.font = "800 10.5px sans-serif";
   dctx.textAlign = "center"; dctx.textBaseline = "middle";
-  dctx.fillText(label, cx, cy + r * 0.48);
+  dctx.fillText(String(tampilDigital), cx, cy + r * 0.25 + 8.5);
+
+  dctx.fillStyle = "#8a95a8"; dctx.font = "bold 7.5px sans-serif";
+  dctx.fillText(label, cx, cy + r * 0.67);
+
+  if (badgeAtas) {
+    dctx.fillStyle = "rgba(16,185,129,0.22)";
+    dctx.strokeStyle = "#10b981";
+    dctx.lineWidth = 1;
+    dctx.beginPath(); dctx.roundRect(cx - 22, cy - r * 0.56, 44, 12, 6); dctx.fill(); dctx.stroke();
+    dctx.fillStyle = "#6ee7b7";
+    dctx.font = "800 6.8px sans-serif";
+    dctx.fillText(badgeAtas, cx, cy - r * 0.56 + 6.5);
+  }
 
   dctx.save(); dctx.translate(cx, cy); dctx.rotate(sudutJarum);
   dctx.strokeStyle = "#ff4d3d"; dctx.lineWidth = 2.6; dctx.lineCap = "round";
@@ -1294,10 +1382,20 @@ function gambarDashboard() {
   dctx.clearRect(0, 0, 360, 148);
 
   const warnaRpm = rpmTampil >= 2200 ? "#ef4444" : (rpmTampil >= 1800 ? "#f5b301" : "#22c55e");
-  gambarDial(72, 74, 58, rpmTampil, 3000, "x1000 RPM", warnaRpm, 2200, 1000, 1000);
+  gambarDial(72, 74, 58, rpmTampil, 3000, "x1000 RPM", warnaRpm, 2200, 1000, 1000, Math.round(rpmTampil), autopilot ? "AUTO ON" : "");
 
   const warnaKmh = gigi === -1 ? "#ff7676" : (kmhTampil >= 80 ? "#f5b301" : "#38bdf8");
-  gambarDial(288, 74, 58, kmhTampil, 120, gigi === -1 ? "MUNDUR" : "km/jam", warnaKmh, null, 20, 1);
+  gambarDial(288, 74, 58, kmhTampil, 120, gigi === -1 ? "MUNDUR" : "km/jam", warnaKmh, null, 20, 1, Math.round(kmhTampil), autopilot ? "🤖 AUTO" : "");
+
+  // Label AUTOPILOT jelas di atas panel tengah dashboard saat mode AUTO aktif
+  if (autopilot) {
+    dctx.fillStyle = "#10b981";
+    dctx.beginPath(); dctx.roundRect(142, 6, 76, 15, 7); dctx.fill();
+    dctx.fillStyle = "#052e16";
+    dctx.font = "800 8px sans-serif";
+    dctx.textAlign = "center"; dctx.textBaseline = "middle";
+    dctx.fillText("🤖 AUTOPILOT", 180, 14);
+  }
 
   const gx = 148, gy = 26, gw = 64, gh = 86;
   const pulse = 0.55 + 0.45 * Math.sin(performance.now() * 0.006);
@@ -1401,19 +1499,20 @@ function loop(t) {
     const faktorBasah = isBasah() ? 0.78 : 1.0;
 
     if (gigi === -1) {
-      if (mundur && !rem && !gas && koplingTimer <= 0) {
+      // Dalam mode R: Pedal GAS mendorong mundur, Pedal REM mengerem
+      if (modeMundur && gas && !rem && koplingTimer <= 0) {
         fDorong = -(T_MAX * kurvaTorsi(rpm) * GIGI_REV * FINAL_DRIVE * EFF) / R_RODA;
       }
-      if (!mundur && v < -0.15) fMesin = 3200;
-      if ((rem || gas) && v < 0) fRem = MASSA * 4.2 * faktorBasah;
+      if (!gas && v < -0.15) fMesin = 3200;
+      if ((rem || !modeMundur) && v < 0) fRem = MASSA * 4.2 * faktorBasah;
       if (v < 0) fHambat = CR * MASSA * GRAV + AERO * v * v;
     } else {
       const rasioTotal = gigi > 0 ? GIGI_RASIO[gigi] * FINAL_DRIVE : 0;
-      if (gas && !rem && !mundur && gigi > 0 && koplingTimer <= 0) {
+      if (!modeMundur && gas && !rem && gigi > 0 && koplingTimer <= 0) {
         fDorong = (T_MAX * kurvaTorsi(rpm) * rasioTotal * EFF) / R_RODA;
       }
-      if (!gas && v > 0.2 && gigi > 0) fMesin = -(1800 + (7 - gigi) * 650);
-      if ((rem || mundur) && v > 0) fRem = -MASSA * 4.2 * faktorBasah;
+      if ((!gas || modeMundur) && v > 0.2 && gigi > 0) fMesin = -(1800 + (7 - gigi) * 650);
+      if ((rem || modeMundur) && v > 0) fRem = -MASSA * 4.2 * faktorBasah;
       if (v > 0) fHambat = -(CR * MASSA * GRAV + AERO * v * v);
     }
 
@@ -1423,7 +1522,7 @@ function loop(t) {
     if (v > V_MAX) v = V_MAX;
     if (v < -V_REV_MAX) v = -V_REV_MAX;
     if (jarak <= 0 && v < 0) { jarak = 0; v = 0; }
-    if (!mundur && gigi >= 0 && v < 0) v = 0;
+    if (!modeMundur && gigi >= 0 && v < 0) v = 0;
 
     jarak = Math.max(0, jarak + v * dt);
 
