@@ -215,7 +215,8 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   <ul id="caraIsi" hidden>
     <li>Pilih kendaraan (<b>Bus</b> atau <b>Mobil Balap</b>) dan <b>Peta Indonesia</b> sebelum mulai.</li>
     <li>Tahan pedal <b>GAS</b> untuk jalan, <b>REM</b> untuk berhenti. Gigi pindah otomatis.</li>
-    <li>Pelankan di bawah <b>15 km/jam</b> di halte supaya penumpang naik.</li>
+    <li>Pelankan di halte lalu tekan tombol <b>PINTU</b> supaya penumpang naik.</li>
+    <li>Setelah sampai di <b>Terminal</b>, jawab 1 kuis untuk membuka misi ke pulau berikutnya (<b>Sabang → Merauke</b>).</li>
     <li>Halte kebablasan? Geser tuas <b>D / R</b> ke <b>R</b> lalu injak pedal <b>GAS</b> pelan.</li>
     <li>Kumpulkan koin dari kuis & finish untuk modif mesin, gigi, rem, bobot, cat & spoiler di <b>Bengkel</b>!</li>
     <li><b>AUTO</b> membuat kendaraan jalan sendiri.</li>
@@ -281,7 +282,7 @@ function pilihKuis() {
 }
 const CHECKPOINTS = [
   // { jarak: 250, id: "PHY004", label: "Jalan Berlubang", done: false },
-  { jarak: 580, id: pilihKuis(), label: "Tanjakan 6%", done: false },
+  { jarak: FINISH, id: pilihKuis(), label: "Kuis Terminal", done: false },
   // { jarak: 950, id: "PHY001", label: "Turunan Curam", done: false },
   // { jarak: 1280, id: "PHY002", label: "Jalan Basah", done: false },
   // { jarak: 1580, id: "PHY005", label: "Tikungan Kiri", done: false },
@@ -308,18 +309,18 @@ const TRAFFIC = [
 // ===== PETA SELURUH INDONESIA =====
 const MAPS_INDONESIA = [
   {
+    id: "sumatra", pulau: "Sumatra (Sabang)", nama: "Sabang – Danau Toba",
+    terminal: "Terminal Parapat",
+    halte: ["Sabang", "Banda Aceh", "Medan", "P. Siantar", "Ajibata"],
+    langit1: "#3b82c4", langit2: "#bfe8ff", gunung: "#4f6d82", bukit: "#4c9a5e", tanah: "#367d47",
+    tema: "sumatra", labelTanjakan: "Tanjakan Siantar 6%"
+  },
+  {
     id: "jabar", pulau: "Jawa Barat", nama: "Bandung – Garut",
     terminal: "Terminal Garut",
     halte: ["Cileunyi", "Nagreg", "Kadungora", "Leles", "Tarogong"],
     langit1: "#4fa3e3", langit2: "#cdeeff", gunung: "#5b86a8", bukit: "#62b56e", tanah: "#3f9b4f",
     tema: "jawa", labelTanjakan: "Tanjakan Nagreg 6%"
-  },
-  {
-    id: "sumatra", pulau: "Sumatra Utara", nama: "Medan – Danau Toba",
-    terminal: "Terminal Parapat",
-    halte: ["Tebing Tinggi", "P. Siantar", "Dolok Marlawan", "Tiga Balata", "Ajibata"],
-    langit1: "#3b82c4", langit2: "#bfe8ff", gunung: "#4f6d82", bukit: "#4c9a5e", tanah: "#367d47",
-    tema: "sumatra", labelTanjakan: "Tanjakan Siantar 6%"
   },
   {
     id: "bali", pulau: "Bali", nama: "Denpasar – Kintamani",
@@ -343,8 +344,8 @@ const MAPS_INDONESIA = [
     tema: "sulawesi", labelTanjakan: "Tanjakan Enrekang 6%"
   },
   {
-    id: "papua", pulau: "Papua", nama: "Jayapura – Sentani",
-    terminal: "Terminal Sentani",
+    id: "papua", pulau: "Papua (Merauke)", nama: "Sentani – Merauke",
+    terminal: "Terminal Merauke",
     halte: ["Abepura", "Kotaraja", "Waena", "Haway", "Doyo Baru"],
     langit1: "#1f9be0", langit2: "#c9f1ff", gunung: "#2e6d80", bukit: "#2d9c66", tanah: "#257d50",
     tema: "papua", labelTanjakan: "Tanjakan Waena 6%"
@@ -2122,29 +2123,25 @@ function loop(t) {
 
     jarak = Math.max(0, jarak + v * dt);
 
-    // Cek checkpoint kuis berikutnya
-    const nextCp = CHECKPOINTS.find(c => !c.done);
-    if (nextCp && jarak >= nextCp.jarak) {
-      jarak = nextCp.jarak;
-      jalan = false;
-      jedaKuis = true;
-      cpAktif = nextCp;
-      soalAktif = daftarSoal.find(q => q.id === nextCp.id) || daftarSoal[0];
-      jedaState = { v, gigi, rpm };
-      lepasTombol();
-      tanya();
-    }
-
     if (jarak >= FINISH) {
       jarak = FINISH;
       jalan = false;
-      jedaKuis = false;
       selesaiMain = true;
       v = 0; gigi = 0; rpm = 0;
       tandaTimer = 0;
       setAutopilot(false);
+      setPintu(true);
       lepasTombol();
-      selesai();
+      const nextCp = CHECKPOINTS.find(c => !c.done);
+      if (nextCp && daftarSoal.length > 0) {
+        jedaKuis = true;
+        cpAktif = nextCp;
+        soalAktif = daftarSoal.find(q => q.id === nextCp.id) || daftarSoal[0];
+        tanya();
+      } else {
+        jedaKuis = false;
+        selesai();
+      }
     }
   }
   updateAudio(dt);
@@ -2153,13 +2150,22 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 
+function dapatkanPetaBerikutnya() {
+  const idx = MAPS_INDONESIA.findIndex(p => p.id === petaAktif.id);
+  if (idx >= 0 && idx < MAPS_INDONESIA.length - 1) return MAPS_INDONESIA[idx + 1];
+  return null;
+}
+
 function tanya() {
   panel.replaceChildren();
-  const nomor = CHECKPOINTS.filter(c => c.done).length + 1;
+  const nextMap = dapatkanPetaBerikutnya();
   const isBalap = garasi.kendaraan === "balap";
   const sesuaikan = (txt) => isBalap ? String(txt || "").replace(/\bBus\b/g, "Mobil").replace(/\bbus\b/g, "mobil") : String(txt || "");
-  const pembicara = isBalap ? "Co-driver" : "Penumpang";
-  el("h3", `Kuis ${nomor}/${CHECKPOINTS.length} • ${sesuaikan(soalAktif.scenario)}`);
+  const pembicara = isBalap ? "Co-driver" : "Petugas Terminal";
+  el("h3", `🏁 Tiba di ${petaAktif.terminal}!`);
+  el("p", nextMap
+    ? `Jawab pertanyaan ini dulu untuk membuka misi berikutnya ke ${nextMap.pulau} (${nextMap.terminal}).`
+    : "Ini misi terakhir Sabang – Merauke! Jawab pertanyaan ini untuk menamatkan perjalanan.");
   el("p", `${pembicara}: "` + sesuaikan(soalAktif.question) + '"');
   [...soalAktif.options].sort(() => Math.random() - 0.5).forEach(o =>
     el("button", o.text, () => jawab(o.id)));
@@ -2175,17 +2181,11 @@ function jawab(id) {
     if (cpAktif) cpAktif.done = true;
     skorBenar += 1;
     garasi.koin += 50; simpanGarasi();
-    if (jedaState) {
-      v = jedaState.v; gigi = jedaState.gigi; rpm = jedaState.rpm;
-      jedaState = null;
-    }
-    jedaKuis = false; jalan = true; koplingTimer = 0; jedaGigi = 0.25;
-    tandaArah = 0; tandaWarna = "#2ecc71"; tandaTeks = "LANJUT"; tandaTimer = 1.4;
-    toastTeks = `✓ Benar! (${skorBenar}/${CHECKPOINTS.length})`;
-    toastTimer = 2.0;
+    jedaKuis = false;
+    toastTeks = `✓ Benar! Misi terbuka (+50 koin)`;
+    toastTimer = 2.4;
     ucapkan("Betul! " + benar.text, "supir", true);
-    reaksiTeks = "Mantap pak supir!"; reaksiTimer = 2.0; reaksiCooldown = 4.5;
-    supirPendingTeks = "Sip, lanjut jalan!"; supirPendingTimer = 1.4;
+    selesai();
     return;
   }
   totalSalah += 1;
@@ -2210,10 +2210,29 @@ function selesai() {
   garasi.koin += koinDapat; simpanGarasi();
   el("p", `🪙 +${koinDapat} Koin! Total koin: ${garasi.koin}`);
   el("p", pakaiAuto ? "AUTO dipakai, skor tidak dicatat sebagai rekor." : (rekorBaru ? "🏆 Rekor baru!" : `🏆 Skor terbaik: ${lama}`));
+  const nextMap = dapatkanPetaBerikutnya();
+  if (nextMap) {
+    const nextBtn = el("button", `▶ Lanjut ke ${nextMap.pulau} (${nextMap.terminal})`, () => {
+      garasi.petaId = nextMap.id;
+      simpanGarasi();
+      location.reload();
+    });
+    nextBtn.style.background = "#16a34a";
+    nextBtn.style.fontWeight = "800";
+  } else {
+    el("h3", "🇮🇩 Misi Sabang – Merauke Tuntas!");
+    const resetBtn = el("button", "↻ Mulai Lagi dari Sabang", () => {
+      garasi.petaId = MAPS_INDONESIA[0].id;
+      simpanGarasi();
+      location.reload();
+    });
+    resetBtn.style.background = "#16a34a";
+    resetBtn.style.fontWeight = "800";
+  }
   const bkBtnFin = el("button", "🔧 Buka Bengkel", () => bukaBengkel());
   bkBtnFin.style.background = "#d97706";
   bkBtnFin.style.fontWeight = "800";
-  el("button", "Main lagi", () => location.reload());
+  el("button", "Ulangi Rute Ini", () => location.reload());
 }
 
 // skor terbaik disimpan di HP ini
