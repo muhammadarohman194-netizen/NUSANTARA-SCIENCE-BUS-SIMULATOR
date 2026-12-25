@@ -382,6 +382,14 @@ const SPOILER_LIST = [
   { id: "gt", nama: "GT Wing", harga: 180 },
   { id: "carbon", nama: "Carbon", harga: 260 }
 ];
+const SPEEDO_LIST = [
+  { id: "cyan", nama: "Klasik Cyan", hex: "#38bdf8", glow: "rgba(56,189,248,0.45)", jarum: "#ff4d3d", bezel: "#475569", lcd: "#07101c", harga: 0 },
+  { id: "merah", nama: "Merah Racing", hex: "#ef4444", glow: "rgba(239,68,68,0.45)", jarum: "#fca5a5", bezel: "#7f1d1d", lcd: "#160707", harga: 120 },
+  { id: "hijau", nama: "Hijau Neon", hex: "#22c55e", glow: "rgba(34,197,94,0.45)", jarum: "#86efac", bezel: "#14532d", lcd: "#06150c", harga: 120 },
+  { id: "emas", nama: "Emas Mewah", hex: "#facc15", glow: "rgba(250,204,21,0.45)", jarum: "#fb923c", bezel: "#713f12", lcd: "#161105", harga: 150 },
+  { id: "ungu", nama: "Ungu Cyber", hex: "#c084fc", glow: "rgba(192,132,252,0.45)", jarum: "#f472b6", bezel: "#4c1d95", lcd: "#10081c", harga: 150 },
+  { id: "putih", nama: "Putih Ice", hex: "#f1f5f9", glow: "rgba(241,245,249,0.4)", jarum: "#38bdf8", bezel: "#64748b", lcd: "#0b1120", harga: 100 }
+];
 const MODIF_PERF = [
   { key: "mesin", nama: "Mesin & Turbo", desc: "Menambah torsi & akselerasi", biaya: [200, 350, 550] },
   { key: "gigi", nama: "Transmisi & Final Gear", desc: "Tarikan lebih responsif & top speed naik", biaya: [180, 320, 500] },
@@ -399,10 +407,12 @@ function defaultGarasi() {
     velg: "silver",
     lampu: "kuning",
     spoiler: "standar",
+    speedo: "cyan",
     ownedCat: ["kuning"],
     ownedVelg: ["silver"],
     ownedLampu: ["kuning"],
-    ownedSpoiler: ["standar"]
+    ownedSpoiler: ["standar"],
+    ownedSpeedo: ["cyan"]
   };
 }
 function muatGarasi() {
@@ -416,7 +426,8 @@ function muatGarasi() {
       ownedCat: Array.isArray(raw.ownedCat) ? raw.ownedCat : d.ownedCat,
       ownedVelg: Array.isArray(raw.ownedVelg) ? raw.ownedVelg : d.ownedVelg,
       ownedLampu: Array.isArray(raw.ownedLampu) ? raw.ownedLampu : d.ownedLampu,
-      ownedSpoiler: Array.isArray(raw.ownedSpoiler) ? raw.ownedSpoiler : d.ownedSpoiler
+      ownedSpoiler: Array.isArray(raw.ownedSpoiler) ? raw.ownedSpoiler : d.ownedSpoiler,
+      ownedSpeedo: Array.isArray(raw.ownedSpeedo) ? raw.ownedSpeedo : d.ownedSpeedo
     };
   } catch (e) { return defaultGarasi(); }
 }
@@ -1663,78 +1674,127 @@ function gambar() {
   }
 }
 
-function gambarDial(cx, cy, r, nilai, maks, label, warnaAktif, zonaMerahMulai, langkahMajor, bagiSkala, tampilDigital, badgeAtas) {
+function gambarDial(cx, cy, r, nilai, maks, label, warnaAktif, zonaMerahMulai, langkahMajor, bagiSkala, tampilDigital, temaSpeedo) {
   const start = Math.PI * 0.78, end = Math.PI * 2.22, sweep = end - start;
   const rasio = Math.max(0, Math.min(1, nilai / maks));
   const sudutJarum = start + sweep * rasio;
+  const ts = temaSpeedo || SPEEDO_LIST[0];
 
-  const grad = dctx.createRadialGradient(cx, cy - 8, 6, cx, cy, r);
-  grad.addColorStop(0, "#1d232e"); grad.addColorStop(1, "#0b0e13");
+  // Cincin bezel metalik luar bertingkat
+  const bezGrad = dctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  bezGrad.addColorStop(0, "#94a3b8");
+  bezGrad.addColorStop(0.35, ts.bezel);
+  bezGrad.addColorStop(0.7, "#0f172a");
+  bezGrad.addColorStop(1, "#64748b");
+  dctx.fillStyle = bezGrad;
+  dctx.beginPath(); dctx.arc(cx, cy, r + 2, 0, Math.PI * 2); dctx.fill();
+
+  // Muka dial radial gelap
+  const grad = dctx.createRadialGradient(cx, cy - 10, 4, cx, cy, r - 1);
+  grad.addColorStop(0, "#1f2937");
+  grad.addColorStop(0.68, "#0f172a");
+  grad.addColorStop(1, "#05070b");
   dctx.fillStyle = grad;
-  dctx.beginPath(); dctx.arc(cx, cy, r, 0, Math.PI * 2); dctx.fill();
+  dctx.beginPath(); dctx.arc(cx, cy, r - 1, 0, Math.PI * 2); dctx.fill();
 
-  dctx.strokeStyle = "#2d3544"; dctx.lineWidth = 2.5;
-  dctx.beginPath(); dctx.arc(cx, cy, r - 1, 0, Math.PI * 2); dctx.stroke();
+  // Cincin dalam halus sesuai tema speedometer
+  dctx.strokeStyle = ts.glow;
+  dctx.lineWidth = 1.1;
+  dctx.beginPath(); dctx.arc(cx, cy, r - 4, 0, Math.PI * 2); dctx.stroke();
 
-  dctx.strokeStyle = "#222936"; dctx.lineWidth = 5;
-  dctx.beginPath(); dctx.arc(cx, cy, r - 8, start, end); dctx.stroke();
+  // Lintasan arc latar
+  dctx.strokeStyle = "#1e293b"; dctx.lineWidth = 5.5;
+  dctx.beginPath(); dctx.arc(cx, cy, r - 9, start, end); dctx.stroke();
 
+  // Zona merah (redline)
   if (zonaMerahMulai !== null) {
     const redStart = start + sweep * (zonaMerahMulai / maks);
-    dctx.strokeStyle = "rgba(239,68,68,0.85)"; dctx.lineWidth = 5;
-    dctx.beginPath(); dctx.arc(cx, cy, r - 8, redStart, end); dctx.stroke();
+    dctx.strokeStyle = "rgba(239,68,68,0.88)"; dctx.lineWidth = 5.5;
+    dctx.beginPath(); dctx.arc(cx, cy, r - 9, redStart, end); dctx.stroke();
   }
 
+  // Arc aktif bercahaya
+  dctx.save();
+  dctx.shadowColor = warnaAktif;
+  dctx.shadowBlur = 7;
   dctx.strokeStyle = warnaAktif; dctx.lineWidth = 5; dctx.lineCap = "round";
-  dctx.beginPath(); dctx.arc(cx, cy, r - 8, start, sudutJarum); dctx.stroke();
+  dctx.beginPath(); dctx.arc(cx, cy, r - 9, start, sudutJarum); dctx.stroke();
+  dctx.restore();
   dctx.lineCap = "butt";
 
-  const totalMinor = 24;
+  // Skala presisi 32 garis (major / mid / minor)
+  const totalMinor = 32;
   for (let i = 0; i <= totalMinor; i++) {
     const f = i / totalMinor, a = start + sweep * f, val = f * maks;
-    const isMajor = Math.abs(val % langkahMajor) < 0.01 || i === totalMinor;
+    const isMajor = Math.abs(val % langkahMajor) < (maks * 0.015) || i === totalMinor;
+    const isMid = !isMajor && i % 2 === 0;
     const isRed = zonaMerahMulai !== null && val >= zonaMerahMulai;
-    const rOut = r - 13, rIn = isMajor ? r - 21 : r - 17;
-    dctx.strokeStyle = isRed ? "#ff5c5c" : (isMajor ? "#dce3ef" : "#5a6475");
-    dctx.lineWidth = isMajor ? 2 : 1;
+    const rOut = r - 13.5;
+    const rIn = isMajor ? r - 21.5 : (isMid ? r - 18.5 : r - 16.5);
+    dctx.strokeStyle = isRed ? "#ff5c5c" : (isMajor ? "#f1f5f9" : (isMid ? "#94a3b8" : "#475569"));
+    dctx.lineWidth = isMajor ? 2 : (isMid ? 1.2 : 0.8);
     dctx.beginPath();
     dctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
     dctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
     dctx.stroke();
     if (isMajor) {
-      const rTxt = r - 27;
-      dctx.fillStyle = isRed ? "#ff7676" : "#cbd5e1";
-      dctx.font = "bold 7.8px sans-serif";
+      const rTxt = r - 27.5;
+      dctx.fillStyle = isRed ? "#fca5a5" : "#e2e8f0";
+      dctx.font = "bold 7.6px sans-serif";
       dctx.textAlign = "center"; dctx.textBaseline = "middle";
       dctx.fillText(String(Math.round(val / bagiSkala)), cx + Math.cos(a) * rTxt, cy + Math.sin(a) * rTxt);
     }
   }
 
-  // Kotak indikator angka digital rapi di bagian bawah dalam dial (tidak menumpuk angka)
-  dctx.fillStyle = "#090d14";
-  dctx.strokeStyle = "#334155";
-  dctx.lineWidth = 1.2;
+  // Pantulan kaca halus di setengah atas dial
+  const glare = dctx.createLinearGradient(cx, cy - r, cx, cy + 4);
+  glare.addColorStop(0, "rgba(255,255,255,0.14)");
+  glare.addColorStop(0.55, "rgba(255,255,255,0.03)");
+  glare.addColorStop(1, "rgba(255,255,255,0)");
+  dctx.fillStyle = glare;
+  dctx.beginPath(); dctx.arc(cx, cy, r - 3, Math.PI, Math.PI * 2); dctx.fill();
+
+  // Kotak indikator angka digital LCD rapi di bagian bawah dial
+  dctx.fillStyle = ts.lcd;
+  dctx.strokeStyle = warnaAktif;
+  dctx.lineWidth = 1.1;
   dctx.beginPath();
-  dctx.roundRect(cx - 20, cy + r * 0.36, 40, 14, 4);
+  dctx.roundRect(cx - 21, cy + r * 0.35, 42, 15, 4);
   dctx.fill(); dctx.stroke();
 
   dctx.fillStyle = warnaAktif;
   dctx.font = "800 9.8px sans-serif";
   dctx.textAlign = "center"; dctx.textBaseline = "middle";
-  dctx.fillText(String(tampilDigital), cx, cy + r * 0.36 + 7.4);
+  dctx.fillText(String(tampilDigital), cx, cy + r * 0.35 + 8);
 
-  dctx.fillStyle = "#94a3b8"; dctx.font = "bold 6.8px sans-serif";
+  dctx.fillStyle = "#94a3b8"; dctx.font = "bold 6.5px sans-serif";
   dctx.fillText(label, cx, cy + r * 0.72);
 
-  dctx.save(); dctx.translate(cx, cy); dctx.rotate(sudutJarum);
-  dctx.strokeStyle = "#ff4d3d"; dctx.lineWidth = 2.6; dctx.lineCap = "round";
-  dctx.beginPath(); dctx.moveTo(-10, 0); dctx.lineTo(r - 17, 0); dctx.stroke();
+  // Jarum tapered bercahaya dengan ekor penyeimbang
+  dctx.save();
+  dctx.translate(cx, cy);
+  dctx.rotate(sudutJarum);
+  dctx.shadowColor = ts.jarum;
+  dctx.shadowBlur = 6;
+  dctx.fillStyle = ts.jarum;
+  dctx.beginPath();
+  dctx.moveTo(-11, -2.2);
+  dctx.lineTo(r - 16, -0.5);
+  dctx.lineTo(r - 16, 0.5);
+  dctx.lineTo(-11, 2.2);
+  dctx.closePath();
+  dctx.fill();
   dctx.restore();
 
-  dctx.fillStyle = "#dce3ef";
-  dctx.beginPath(); dctx.arc(cx, cy, 5.5, 0, Math.PI * 2); dctx.fill();
-  dctx.fillStyle = "#161b24";
-  dctx.beginPath(); dctx.arc(cx, cy, 2.5, 0, Math.PI * 2); dctx.fill();
+  // Tutup poros jarum metalik
+  const cap = dctx.createRadialGradient(cx - 2, cy - 2, 1, cx, cy, 6.5);
+  cap.addColorStop(0, "#f8fafc");
+  cap.addColorStop(0.55, "#64748b");
+  cap.addColorStop(1, "#0f172a");
+  dctx.fillStyle = cap;
+  dctx.beginPath(); dctx.arc(cx, cy, 6.2, 0, Math.PI * 2); dctx.fill();
+  dctx.fillStyle = ts.hex;
+  dctx.beginPath(); dctx.arc(cx, cy, 2.1, 0, Math.PI * 2); dctx.fill();
 }
 
 function gambarDashboard() {
@@ -1742,15 +1802,16 @@ function gambarDashboard() {
   kmhTampil += (Math.abs(v * 3.6) - kmhTampil) * 0.22;
   dctx.clearRect(0, 0, 360, 148);
 
+  const temaSp = SPEEDO_LIST.find(t => t.id === garasi.speedo) || SPEEDO_LIST[0];
   const rMaxD = vehAktif.rpmMaxDial, rStepD = vehAktif.rpmStepDial;
   const kMaxD = vehAktif.kmhMaxDial, kStepD = vehAktif.kmhStepDial;
-  const warnaRpm = rpmTampil >= RPM_REDLINE * 0.88 ? "#ef4444" : (rpmTampil >= RPM_REDLINE * 0.72 ? "#f5b301" : "#22c55e");
-  gambarDial(72, 74, 58, rpmTampil, rMaxD, "x1000 RPM", warnaRpm, RPM_REDLINE * 0.88, rStepD, 1000, Math.round(rpmTampil), autopilot ? "AUTO ON" : "");
+  const warnaRpm = rpmTampil >= RPM_REDLINE * 0.88 ? "#ef4444" : (rpmTampil >= RPM_REDLINE * 0.72 ? "#f5b301" : temaSp.hex);
+  gambarDial(70, 70, 56, rpmTampil, rMaxD, "x1000 RPM", warnaRpm, RPM_REDLINE * 0.88, rStepD, 1000, Math.round(rpmTampil), temaSp);
 
-  const warnaKmh = gigi === -1 ? "#ff7676" : (kmhTampil >= kMaxD * 0.68 ? "#f5b301" : "#38bdf8");
-  gambarDial(288, 74, 58, kmhTampil, kMaxD, gigi === -1 ? "MUNDUR" : "km/jam", warnaKmh, null, kStepD, 1, Math.round(kmhTampil), autopilot ? "🤖 AUTO" : "");
+  const warnaKmh = gigi === -1 ? "#ff7676" : temaSp.hex;
+  gambarDial(290, 70, 56, kmhTampil, kMaxD, gigi === -1 ? "MUNDUR" : "km/jam", warnaKmh, null, kStepD, 1, Math.round(kmhTampil), temaSp);
 
-  // Label AUTOPILOT jelas di atas panel tengah dashboard saat mode AUTO aktif
+  // Label AUTOPILOT atau LED shift RPM di atas panel tengah dashboard
   if (autopilot) {
     dctx.fillStyle = "#10b981";
     dctx.beginPath(); dctx.roundRect(142, 6, 76, 15, 7); dctx.fill();
@@ -1758,6 +1819,15 @@ function gambarDashboard() {
     dctx.font = "800 8px sans-serif";
     dctx.textAlign = "center"; dctx.textBaseline = "middle";
     dctx.fillText("🤖 AUTOPILOT", 180, 14);
+  } else {
+    // 6 lampu LED indikator shift RPM bergaya kokpit balap
+    const rpmPct = Math.max(0, Math.min(1, (rpmTampil - RPM_IDLE) / Math.max(1, RPM_REDLINE - RPM_IDLE)));
+    for (let i = 0; i < 6; i++) {
+      const nyala = rpmPct >= (i + 0.5) / 6;
+      const col = i < 2 ? "#22c55e" : (i < 4 ? "#facc15" : "#ef4444");
+      dctx.fillStyle = nyala ? col : "#1e293b";
+      dctx.beginPath(); dctx.arc(155 + i * 10, 14, 3.2, 0, Math.PI * 2); dctx.fill();
+    }
   }
 
   const gx = 148, gy = 26, gw = 64, gh = 86;
@@ -1765,7 +1835,7 @@ function gambarDashboard() {
   dctx.fillStyle = "#141922";
   dctx.strokeStyle = !mesinNyala
     ? (daftarSoal.length ? `rgba(16,185,129,${(0.55 + pulse * 0.45).toFixed(2)})` : "#2d3544")
-    : (jedaKuis ? "#f5b301" : (gigi === -1 ? "#ff5c5c" : (autopilot ? "#10b981" : "#2d3544")));
+    : (jedaKuis ? "#f5b301" : (gigi === -1 ? "#ff5c5c" : (autopilot ? "#10b981" : temaSp.hex)));
   dctx.lineWidth = !mesinNyala ? 2.5 : 2;
   dctx.beginPath(); dctx.roundRect(gx, gy, gw, gh, 10); dctx.fill(); dctx.stroke();
 
@@ -1810,12 +1880,16 @@ function gambarDashboard() {
     dctx.fillText(subTeks, 180, 99);
   }
 
+  // Odometer jarak tempuh mini
+  dctx.fillStyle = "#94a3b8"; dctx.font = "bold 7.2px sans-serif";
+  dctx.textAlign = "center"; dctx.textBaseline = "middle";
+  dctx.fillText(`TRIP ${(jarak / 1000).toFixed(2)} / ${(FINISH / 1000).toFixed(1)} km`, 180, 121);
   // Bar progres perjalanan + 6 titik kuis
   const bx = 26, by = 132, bw = 308, bh = 5;
   dctx.fillStyle = "#1f2633";
   dctx.beginPath(); dctx.roundRect(bx, by, bw, bh, 3); dctx.fill();
   const prog = Math.max(0, Math.min(1, jarak / FINISH));
-  dctx.fillStyle = "#f5b301";
+  dctx.fillStyle = temaSp.hex;
   dctx.beginPath(); dctx.roundRect(bx, by, bw * prog, bh, 3); dctx.fill();
   for (const cp of CHECKPOINTS) {
     const cxp = bx + bw * (cp.jarak / FINISH);
@@ -2157,6 +2231,7 @@ function renderBengkel() {
   buatCardSwatch("🛞 Velg", VELG_LIST, "velg", "ownedVelg", true);
   buatCardSwatch("💡 Lampu Depan", LAMPU_LIST, "lampu", "ownedLampu", true);
   buatCardSwatch("🪽 Spoiler", SPOILER_LIST, "spoiler", "ownedSpoiler", false);
+  buatCardSwatch("⏱️ Warna Speedometer", SPEEDO_LIST, "speedo", "ownedSpeedo", true);
 }
 
 document.getElementById("bengkelBtn").onclick = () => {
