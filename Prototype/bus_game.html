@@ -586,7 +586,7 @@ let suaraId = null;
 let waktu = 0, jedaState = null, autopilot = false;
 let pintuTerbuka = false, pintuAnim = 0, autoHalteTimer = 0, autoHalteTarget = null;
 let haltePopupAktif = null;
-const KAMERA_MODES = ["samping", "supir", "drone"];
+const KAMERA_MODES = ["supir", "drone", "samping"];
 const KAMERA_LABEL = {
   samping: "SAMPING",
   supir: "SUPIR (KOKPIT)",
@@ -594,7 +594,7 @@ const KAMERA_LABEL = {
   pintu: "PINTU & KENEK",
   drone: "DRONE (ATAS)"
 };
-let modeKamera = "samping";
+let modeKamera = "supir";
 let kenekAnimTimer = 0;
 let kenekTeks = "";
 const btnCam = document.getElementById("camBtn");
