@@ -282,6 +282,566 @@
       "correctOptionId": "B",
       "explanation": "Ban mendorong jalan ke belakang, dan gaya gesek dari jalan mendorong bus ke depan.",
       "offlineAvailable": true
+    },
+    {
+      "id": "PHY011",
+      "topic": "Inertia",
+      "difficulty": 1,
+      "scenario": "Supir mengerem tiba-tiba",
+      "question": "Mengapa tubuh penumpang terdorong ke depan?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kursi mendorong tubuh ke depan"
+        },
+        {
+          "id": "B",
+          "text": "Tubuh cenderung mempertahankan geraknya (inersia)"
+        },
+        {
+          "id": "C",
+          "text": "Gravitasi berubah arah ke depan"
+        },
+        {
+          "id": "D",
+          "text": "Udara di dalam bus menghilang"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Menurut hukum I Newton, benda yang bergerak cenderung tetap bergerak sampai ada gaya yang mengubahnya.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY012",
+      "topic": "Inertia",
+      "difficulty": 1,
+      "scenario": "Bus mulai berjalan dari halte",
+      "question": "Mengapa penumpang yang berdiri terasa terdorong ke belakang?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Tubuhnya cenderung tetap diam"
+        },
+        {
+          "id": "B",
+          "text": "Bus menjadi lebih ringan"
+        },
+        {
+          "id": "C",
+          "text": "Ada angin kencang dari depan"
+        },
+        {
+          "id": "D",
+          "text": "Lantai bus tidak punya gesekan"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Kaki ikut bergerak bersama bus, sedangkan badan cenderung mempertahankan keadaan diam.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY013",
+      "topic": "Braking",
+      "difficulty": 1,
+      "scenario": "Bus akan mengerem",
+      "question": "Jika kecepatan jadi 2 kali lipat dan perlambatan rem sama, jarak pengereman menjadi sekitar...",
+      "options": [
+        {
+          "id": "A",
+          "text": "2 kali lipat"
+        },
+        {
+          "id": "B",
+          "text": "Sama saja"
+        },
+        {
+          "id": "C",
+          "text": "Setengahnya"
+        },
+        {
+          "id": "D",
+          "text": "4 kali lipat"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Jarak pengereman sebanding dengan kuadrat kecepatan, belum termasuk jarak selama waktu reaksi supir.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY014",
+      "topic": "Momentum",
+      "difficulty": 1,
+      "scenario": "Dua bus melaju sama cepat",
+      "question": "Bus penuh dibanding bus kosong, momentumnya...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Lebih kecil"
+        },
+        {
+          "id": "B",
+          "text": "Sama besar"
+        },
+        {
+          "id": "C",
+          "text": "Lebih besar"
+        },
+        {
+          "id": "D",
+          "text": "Nol"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Momentum = massa x kecepatan. Massa lebih besar berarti momentum lebih besar.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY015",
+      "topic": "Energy",
+      "difficulty": 1,
+      "scenario": "Bus menambah kecepatan",
+      "question": "Jika kecepatan bus 2 kali lipat, energi kinetiknya menjadi...",
+      "options": [
+        {
+          "id": "A",
+          "text": "2 kali lipat"
+        },
+        {
+          "id": "B",
+          "text": "4 kali lipat"
+        },
+        {
+          "id": "C",
+          "text": "8 kali lipat"
+        },
+        {
+          "id": "D",
+          "text": "Tetap"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Energi kinetik = 1/2 x massa x kecepatan kuadrat.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY016",
+      "topic": "Units",
+      "difficulty": 1,
+      "scenario": "Speedometer menunjukkan 36 km/jam",
+      "question": "Berapa kecepatannya dalam m/s?",
+      "options": [
+        {
+          "id": "A",
+          "text": "10 m/s"
+        },
+        {
+          "id": "B",
+          "text": "3,6 m/s"
+        },
+        {
+          "id": "C",
+          "text": "36 m/s"
+        },
+        {
+          "id": "D",
+          "text": "100 m/s"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "36 km/jam = 36.000 m dibagi 3.600 detik = 10 m/s.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY017",
+      "topic": "Speed",
+      "difficulty": 1,
+      "scenario": "Perjalanan antarkota",
+      "question": "Bus menempuh 60 km dalam 1,5 jam. Berapa kelajuan rata-ratanya?",
+      "options": [
+        {
+          "id": "A",
+          "text": "90 km/jam"
+        },
+        {
+          "id": "B",
+          "text": "60 km/jam"
+        },
+        {
+          "id": "C",
+          "text": "30 km/jam"
+        },
+        {
+          "id": "D",
+          "text": "40 km/jam"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Kelajuan rata-rata = jarak dibagi waktu = 60 / 1,5 = 40 km/jam.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY018",
+      "topic": "Acceleration",
+      "difficulty": 1,
+      "scenario": "Bus berangkat",
+      "question": "Kecepatan naik dari 0 ke 10 m/s dalam 5 detik. Berapa percepatannya?",
+      "options": [
+        {
+          "id": "A",
+          "text": "50 m/s²"
+        },
+        {
+          "id": "B",
+          "text": "5 m/s²"
+        },
+        {
+          "id": "C",
+          "text": "2 m/s²"
+        },
+        {
+          "id": "D",
+          "text": "0,5 m/s²"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Percepatan = perubahan kecepatan dibagi waktu = 10 / 5.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY019",
+      "topic": "Pressure",
+      "difficulty": 1,
+      "scenario": "Memeriksa roda bus",
+      "question": "Dengan berat yang sama, bidang sentuh ban yang lebih luas membuat tekanan ke jalan...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Lebih besar"
+        },
+        {
+          "id": "B",
+          "text": "Lebih kecil"
+        },
+        {
+          "id": "C",
+          "text": "Tetap sama"
+        },
+        {
+          "id": "D",
+          "text": "Menjadi tak terhingga"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Tekanan = gaya dibagi luas. Luas lebih besar membuat tekanan lebih kecil.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY020",
+      "topic": "Friction",
+      "difficulty": 1,
+      "scenario": "Bus melewati genangan",
+      "question": "Apa fungsi alur pada ban saat jalan basah?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Membuang air agar ban tetap menyentuh jalan"
+        },
+        {
+          "id": "B",
+          "text": "Menambah massa bus"
+        },
+        {
+          "id": "C",
+          "text": "Mendinginkan penumpang"
+        },
+        {
+          "id": "D",
+          "text": "Mempercepat putaran mesin"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Tanpa jalur pembuangan air, ban bisa mengambang di atas lapisan air (aquaplaning).",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY021",
+      "topic": "Stability",
+      "difficulty": 1,
+      "scenario": "Barang ditaruh di atap bus",
+      "question": "Apa pengaruhnya pada kestabilan saat menikung?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Titik berat turun sehingga lebih stabil"
+        },
+        {
+          "id": "B",
+          "text": "Tidak ada pengaruh sama sekali"
+        },
+        {
+          "id": "C",
+          "text": "Bus tidak bisa berbelok ke kanan"
+        },
+        {
+          "id": "D",
+          "text": "Titik berat naik sehingga lebih mudah terguling"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Makin tinggi titik berat, makin mudah kendaraan terguling.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY022",
+      "topic": "Heat",
+      "difficulty": 1,
+      "scenario": "Turunan panjang",
+      "question": "Mengapa supir sebaiknya memakai gigi rendah, bukan menginjak rem terus?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Supaya bus melaju lebih cepat"
+        },
+        {
+          "id": "B",
+          "text": "Supaya lampu rem tidak putus"
+        },
+        {
+          "id": "C",
+          "text": "Supaya rem tidak terlalu panas dan kehilangan daya"
+        },
+        {
+          "id": "D",
+          "text": "Supaya massa bus berkurang"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Pengereman mesin membantu menahan laju, sehingga rem tidak cepat panas (brake fade).",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY023",
+      "topic": "Engine",
+      "difficulty": 1,
+      "scenario": "Mesin diesel menyala",
+      "question": "Apa yang membuat solar terbakar di mesin diesel?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Percikan busi"
+        },
+        {
+          "id": "B",
+          "text": "Udara yang dimampatkan menjadi sangat panas"
+        },
+        {
+          "id": "C",
+          "text": "Api dari knalpot"
+        },
+        {
+          "id": "D",
+          "text": "Sinar matahari"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Mesin diesel memampatkan udara hingga panas, lalu solar disemprotkan ke dalamnya.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY024",
+      "topic": "Energy",
+      "difficulty": 1,
+      "scenario": "Bus melaju",
+      "question": "Perubahan energi utama di mesin bus adalah...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kimia menjadi panas lalu gerak"
+        },
+        {
+          "id": "B",
+          "text": "Gerak menjadi kimia"
+        },
+        {
+          "id": "C",
+          "text": "Cahaya menjadi listrik"
+        },
+        {
+          "id": "D",
+          "text": "Bunyi menjadi panas"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Energi kimia solar dibakar menjadi panas, sebagian diubah menjadi energi gerak.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY025",
+      "topic": "Sound",
+      "difficulty": 1,
+      "scenario": "Supir membunyikan klakson",
+      "question": "Bagaimana bunyi klakson sampai ke telinga?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Dipantulkan oleh gravitasi"
+        },
+        {
+          "id": "B",
+          "text": "Terbawa sebagai cahaya"
+        },
+        {
+          "id": "C",
+          "text": "Mengalir lewat aspal saja"
+        },
+        {
+          "id": "D",
+          "text": "Getaran merambat melalui udara"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Bunyi adalah gelombang getaran yang memerlukan medium, sehingga tidak merambat di ruang hampa.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY026",
+      "topic": "Sound",
+      "difficulty": 1,
+      "scenario": "Bus lain mendekat sambil membunyikan klakson",
+      "question": "Bagaimana nada klakson terdengar saat bus mendekat?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Lebih rendah daripada saat diam"
+        },
+        {
+          "id": "B",
+          "text": "Tidak terdengar"
+        },
+        {
+          "id": "C",
+          "text": "Lebih tinggi daripada saat diam"
+        },
+        {
+          "id": "D",
+          "text": "Selalu sama persis"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Ini efek Doppler: gelombang bunyi menjadi lebih rapat saat sumbernya mendekat.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY027",
+      "topic": "Light",
+      "difficulty": 1,
+      "scenario": "Supir melihat kaca spion",
+      "question": "Mengapa spion memakai cermin cembung?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Bayangan benda jadi lebih besar"
+        },
+        {
+          "id": "B",
+          "text": "Daerah pandangnya lebih luas"
+        },
+        {
+          "id": "C",
+          "text": "Bisa menghasilkan cahaya sendiri"
+        },
+        {
+          "id": "D",
+          "text": "Membuat benda tampak lebih dekat"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Cermin cembung memperluas pandangan, tetapi benda tampak lebih kecil dan terasa lebih jauh.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY028",
+      "topic": "Light",
+      "difficulty": 1,
+      "scenario": "Berkendara malam hari",
+      "question": "Apa fungsi reflektor cekung pada lampu depan?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Mengarahkan cahaya ke depan"
+        },
+        {
+          "id": "B",
+          "text": "Menyebarkan cahaya ke belakang"
+        },
+        {
+          "id": "C",
+          "text": "Mengubah cahaya menjadi bunyi"
+        },
+        {
+          "id": "D",
+          "text": "Menambah tegangan aki"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Reflektor cekung memantulkan cahaya lampu menjadi berkas yang terarah.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY029",
+      "topic": "Environment",
+      "difficulty": 1,
+      "scenario": "Asap keluar dari knalpot",
+      "question": "Gas hasil pembakaran solar yang memperkuat efek rumah kaca adalah...",
+      "options": [
+        {
+          "id": "A",
+          "text": "Oksigen"
+        },
+        {
+          "id": "B",
+          "text": "Nitrogen"
+        },
+        {
+          "id": "C",
+          "text": "Argon"
+        },
+        {
+          "id": "D",
+          "text": "Karbon dioksida"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Karbon dioksida menahan panas di atmosfer.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY030",
+      "topic": "AirDrag",
+      "difficulty": 1,
+      "scenario": "Bus melaju di jalan tol",
+      "question": "Apa yang terjadi pada hambatan udara saat kecepatan bertambah?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Berkurang sampai nol"
+        },
+        {
+          "id": "B",
+          "text": "Tetap sama"
+        },
+        {
+          "id": "C",
+          "text": "Bertambah besar dengan cepat"
+        },
+        {
+          "id": "D",
+          "text": "Berubah menjadi gaya dorong"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Hambatan udara kira-kira sebanding dengan kuadrat kecepatan, sehingga bahan bakar lebih boros.",
+      "offlineAvailable": true
     }
   ]
 }
