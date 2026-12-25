@@ -2,9 +2,9 @@
 
 Simulator bus Indonesia untuk bermain sambil belajar sains.
 
-<!-- progres:mulai -->
-**Progres: █████████░░░░░░░░░░░ 45% (14/31 tugas)**
-<!-- progres:akhir -->
+&lt;!-- progres:mulai --&gt;
+**Progres: ███████░░░░░░░░░░░░░ 37% (14/37 tugas)**
+&lt;!-- progres:akhir --&gt;
 
 Tandai tugas selesai dengan `python Tools/selesai.py <nomor>`, satu per satu.
 Lama tiap tahap adalah perkiraan kasar untuk 1–2 jam kerja per hari.
@@ -58,6 +58,14 @@ Termux tidak bisa menjalankan Unity Editor. Mulai dari sini perlu laptop.
 - [ ] 6.5 Rilis APK uji coba ke teman
 - [ ] 6.6 Peta rute asli, tiap ruas jalan punya persoalan sendiri
 
-## Nanti (setelah Tahap 6)
+## Tahap 7 — Mobil Balap & Bengkel Modifikasi (setelah Tahap 6)
+- [ ] 7.1 Pilihan ganti kendaraan (bus & mobil balap) dari data JSON
+- [ ] 7.2 Fisika mobil balap (bobot ringan, torsi, downforce, cengkeraman ban)
+- [ ] 7.3 Sistem bengkel & koin/poin dari hasil kuis dan perjalanan
+- [ ] 7.4 Modifikasi performa: mesin/turbo, rasio gigi, rem, ban, suspensi
+- [ ] 7.5 Modifikasi tampilan: warna cat, velg, spoiler, lampu, stiker
+- [ ] 7.6 Simpan setelan garasi & uji coba perbedaan performa di jalan/lintasan
+
+## Nanti (setelah Tahap 7)
 Tidak dihitung dalam progres: karier, rute tambahan, Windows, Play Store,
 dan multiplayer online (butuh server, biaya, dan paling sulit).
