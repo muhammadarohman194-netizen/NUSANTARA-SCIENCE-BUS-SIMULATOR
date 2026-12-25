@@ -653,7 +653,7 @@ function updateNpc(dt) {
 
   // Penumpang halte naik otomatis ketika bus melewati halte
   for (const h of HALTES) {
-    if (h.naik || h.lewat) continue;
+    if (h.naik) continue;
     const selisih = h.jarak - jarak;
     // penumpang hanya naik kalau bus pelan di dekat halte
     if (selisih >= -8 && selisih <= 12 && Math.abs(v) < BATAS_HALTE) {
@@ -662,9 +662,9 @@ function updateNpc(dt) {
       halteSinggah++;
       bunyiDingPenumpang();
       picuReaksi(`Pak, ikut naik (+${h.jumlah})!`, "Silakan, pegangan ya!", 2.1, 2.5);
-    } else if (selisih < -8) {
+    } else if (selisih < -8 && !h.lewat) {
       h.lewat = true;
-      toastTeks = "Halte terlewat! Pelankan di bawah 15 km/jam";
+      toastTeks = "Halte terlewat! Mundur pelan untuk menjemput";
       toastTimer = 2;
     }
   }
