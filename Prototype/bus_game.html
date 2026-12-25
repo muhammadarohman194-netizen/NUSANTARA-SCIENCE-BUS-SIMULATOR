@@ -81,6 +81,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
 <div id="menu"><div class="isi">
   <h1>🚌 Bus Sains Nusantara</h1>
   <p>Rute Bandung – Garut</p>
+  <p id="rekor"></p>
   <button id="mulaiBtn" type="button">MULAI</button>
   <button id="caraBtn" type="button">Cara main</button>
   <ul id="caraIsi" hidden>
@@ -569,6 +570,7 @@ document.addEventListener("fullscreenchange", perbaruiIkonFs);
 document.addEventListener("webkitfullscreenchange", perbaruiIkonFs);
 
 function setAutopilot(aktif, pesan) {
+  if (arguments[0]) pakaiAuto = true;
   autopilot = aktif;
   btnAuto.classList.toggle("aktif", autopilot);
   btnAuto.textContent = autopilot ? "AUTO ON" : "AUTO";
@@ -1460,10 +1462,24 @@ function selesai() {
   const bintang = skor >= maks * 0.9 ? 3 : (skor >= maks * 0.6 ? 2 : 1);
   el("h3", "⭐".repeat(bintang) + ` Skor ${skor}/${maks}`);
   el("p", `Halte disinggahi: ${halteSinggah}/${HALTES.length} • Kenyamanan: ${nyaman}/100 • Kuis benar langsung: ${skorBenar}/${CHECKPOINTS.length} • Penumpang: ${penumpang} orang.`);
+  const lama = bacaRekor();
+  const rekorBaru = !pakaiAuto && skor > lama;
+  if (rekorBaru) simpanRekor(skor);
+  el("p", pakaiAuto ? "AUTO dipakai, skor tidak dicatat sebagai rekor." : (rekorBaru ? "🏆 Rekor baru!" : `🏆 Skor terbaik: ${lama}`));
   el("button", "Main lagi", () => location.reload());
 }
 
+// skor terbaik disimpan di HP ini
+function bacaRekor() {
+  try { return Number(localStorage.getItem("skorTerbaik")) || 0; } catch (e) { return 0; }
+}
+function simpanRekor(n) {
+  try { localStorage.setItem("skorTerbaik", String(n)); } catch (e) {}
+}
+document.getElementById("rekor").textContent = bacaRekor() ? "🏆 Skor terbaik: " + bacaRekor() : "Belum ada skor terbaik";
+
 // menu awal
+let pakaiAuto = false; // skor dengan AUTO tidak dicatat
 const menu = document.getElementById("menu"), menuVol = document.getElementById("menuVol");
 function samakanSuara() {
   menuVol.value = volSlider.value;
