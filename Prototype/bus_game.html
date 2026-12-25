@@ -164,6 +164,9 @@ const lereng = () => isTanjakan() ? 0.06 : (isTurunan() ? -0.045 : 0);
 let jarak = 0, jalan = false, mesinNyala = false, jedaKuis = false, selesaiMain = false;
 let daftarSoal = [], soalAktif = null, cpAktif = null, terakhir = 0;
 let skorBenar = 0, totalSalah = 0, penumpang = 2; // mulai dengan 2 penumpang awal
+// skor: halte disinggahi, kenyamanan (rem mendadak), dan kuis
+let halteSinggah = 0, nyaman = 100, remSebelum = false;
+const BATAS_HALTE = 15 / 3.6, BATAS_REM = 50 / 3.6;
 let v = 0, gas = false, rem = false, mundur = false;
 let gigi = 0, rpm = 0;
 let rpmTampil = 0, kmhTampil = 0;
@@ -650,18 +653,29 @@ function updateNpc(dt) {
 
   // Penumpang halte naik otomatis ketika bus melewati halte
   for (const h of HALTES) {
-    if (h.naik) continue;
+    if (h.naik || h.lewat) continue;
     const selisih = h.jarak - jarak;
-    if (selisih >= -8 && selisih <= 12) {
-      // Penumpang langsung ikut naik saat melambat atau berhenti dekat halte
-      if (Math.abs(v) < 12 || selisih <= 2) {
-        h.naik = true;
-        penumpang += h.jumlah;
-        bunyiDingPenumpang();
-        picuReaksi(`Pak, ikut naik (+${h.jumlah})!`, "Silakan, pegangan ya!", 2.1, 2.5);
-      }
+    // penumpang hanya naik kalau bus pelan di dekat halte
+    if (selisih >= -8 && selisih <= 12 && Math.abs(v) < BATAS_HALTE) {
+      h.naik = true;
+      penumpang += h.jumlah;
+      halteSinggah++;
+      bunyiDingPenumpang();
+      picuReaksi(`Pak, ikut naik (+${h.jumlah})!`, "Silakan, pegangan ya!", 2.1, 2.5);
+    } else if (selisih < -8) {
+      h.lewat = true;
+      toastTeks = "Halte terlewat! Pelankan di bawah 15 km/jam";
+      toastTimer = 2;
     }
   }
+
+  // rem diinjak saat ngebut mengurangi kenyamanan
+  if (rem && !remSebelum && !autopilot && v > BATAS_REM) {
+    nyaman = Math.max(0, nyaman - 10);
+    toastTeks = "Rem mendadak! Kenyamanan " + nyaman;
+    toastTimer = 1.6;
+  }
+  remSebelum = rem;
 
   // Lalu lintas NPC bergerak & berbunyi saat berpapasan dekat
   for (const c of TRAFFIC) {
@@ -1294,6 +1308,12 @@ function loop(t) {
         const sisa = Math.max(0, FINISH - jarak);
         targetV = Math.max(20 / 3.6, (sisa / 80) * (72 / 3.6));
       }
+      // autopilot melambat menjelang halte
+      for (const h of HALTES) {
+        const sisaHalte = h.jarak - jarak;
+        if (!h.naik && !h.lewat && sisaHalte > -8 && sisaHalte < 60)
+          targetV = Math.min(targetV, sisaHalte < 16 ? 2 : sisaHalte / 60 * (60 / 3.6));
+      }
       if (v < -0.2) { gas = false; rem = true; mundur = false; }
       else if (v < targetV - 0.6) { gas = true; rem = false; mundur = false; }
       else if (v > targetV + 1.8) { gas = false; rem = true; mundur = false; }
@@ -1411,7 +1431,11 @@ function jawab(id) {
 function selesai() {
   panel.replaceChildren();
   el("h3", "Sampai di terminal!");
-  el("p", `Skor kuis benar langsung: ${skorBenar}/${CHECKPOINTS.length} • Penumpang selamat sampai tujuan: ${penumpang} orang.`);
+  const skor = halteSinggah * 100 + nyaman + skorBenar * 200;
+  const maks = HALTES.length * 100 + 100 + CHECKPOINTS.length * 200;
+  const bintang = skor >= maks * 0.9 ? 3 : (skor >= maks * 0.6 ? 2 : 1);
+  el("h3", "⭐".repeat(bintang) + ` Skor ${skor}/${maks}`);
+  el("p", `Halte disinggahi: ${halteSinggah}/${HALTES.length} • Kenyamanan: ${nyaman}/100 • Kuis benar langsung: ${skorBenar}/${CHECKPOINTS.length} • Penumpang: ${penumpang} orang.`);
   el("button", "Main lagi", () => location.reload());
 }
 
