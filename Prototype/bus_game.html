@@ -586,7 +586,7 @@ let suaraId = null;
 let waktu = 0, jedaState = null, autopilot = false;
 let pintuTerbuka = false, pintuAnim = 0, autoHalteTimer = 0, autoHalteTarget = null;
 let haltePopupAktif = null;
-const KAMERA_MODES = ["samping", "supir", "kabin", "pintu", "drone"];
+const KAMERA_MODES = ["samping", "supir", "drone"];
 const KAMERA_LABEL = {
   samping: "SAMPING",
   supir: "SUPIR (KOKPIT)",
@@ -1903,20 +1903,32 @@ function gambarKameraDrone() {
   ctx.fillText(`🚁 DRONE CAM • ${petaAktif.pulau.toUpperCase()}`, 14, 20);
 }
 
+function tentukanKameraOtomatis() {
+  // Saat pintu terbuka di halte (jemput penumpang) -> otomatis zoom Pintu & Kenek
+  if (pintuTerbuka && !selesaiMain) return "pintu";
+  // Setelah penumpang naik & kenek masih menagih ongkos -> otomatis masuk Kabin
+  if (kenekAnimTimer > 0 && !selesaiMain) return "kabin";
+  // Saat tiba di terminal (selesai) -> otomatis kamera Samping agar papan terminal terlihat jelas
+  if (selesaiMain) return "samping";
+  // Selain itu (saat perjalanan biasa) -> pakai kamera manual pilihan pemain
+  return modeKamera;
+}
+
 function gambar() {
-  if (modeKamera === "supir") {
+  const camAktif = tentukanKameraOtomatis();
+  if (camAktif === "supir") {
     gambarKameraSupir();
     return;
   }
-  if (modeKamera === "kabin") {
+  if (camAktif === "kabin") {
     gambarKameraKabin();
     return;
   }
-  if (modeKamera === "drone") {
+  if (camAktif === "drone") {
     gambarKameraDrone();
     return;
   }
-  const zoomPintu = modeKamera === "pintu";
+  const zoomPintu = camAktif === "pintu";
   if (zoomPintu) {
     ctx.save();
     ctx.translate(180, 90);
@@ -2834,7 +2846,7 @@ if (btnCam) {
   btnCam.onclick = () => {
     const idx = KAMERA_MODES.indexOf(modeKamera);
     modeKamera = KAMERA_MODES[(idx + 1) % KAMERA_MODES.length];
-    toastTeks = `🎥 KAMERA: ${KAMERA_LABEL[modeKamera]}`;
+    toastTeks = `🎥 ${KAMERA_LABEL[modeKamera]} (otomatis saat halte/kenek)`;
     toastTimer = 1.6;
   };
 }
