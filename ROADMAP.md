@@ -3,7 +3,7 @@
 Simulator bus Indonesia untuk bermain sambil belajar sains.
 
 <!-- progres:mulai -->
-**Progres: ███████░░░░░░░░░░░░░ 38% (12/31 tugas)**
+**Progres: ████████░░░░░░░░░░░░ 41% (13/31 tugas)**
 <!-- progres:akhir -->
 
 Tandai tugas selesai dengan `python Tools/selesai.py <nomor>`, satu per satu.
@@ -29,7 +29,7 @@ Lama tiap tahap adalah perkiraan kasar untuk 1–2 jam kerja per hari.
 - [ ] 3.3 Bank soal 30 pertanyaan, sudah dicek kebenarannya
 - [ ] 3.4 Dicoba minimal 5 orang, catat masukannya
 - [ ] 3.5 Perbaiki masalah dari masukan tersebut
-- [ ] 3.6 Rancangan rute dan bus pertama untuk versi 3D
+- [x] 3.6 Rancangan rute dan bus pertama untuk versi 3D
 
 ## PINDAH KE LAPTOP — setelah Tahap 3 selesai
 Termux tidak bisa menjalankan Unity Editor. Mulai dari sini perlu laptop.
