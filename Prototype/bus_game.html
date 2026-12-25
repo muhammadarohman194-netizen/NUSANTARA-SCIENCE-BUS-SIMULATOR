@@ -67,8 +67,32 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   }
   #panel button{padding:9px 12px;font-size:14px;margin:4px 0}
 }
+#menu{position:fixed;inset:0;z-index:50;background:#14161a;overflow-y:auto;display:flex;padding:20px}
+#menu[hidden]{display:none}
+#menu .isi{margin:auto;width:100%;max-width:360px;text-align:center}
+#menu h1{margin:0 0 4px;font-size:26px;color:#f5b301}
+#menu p{margin:0 0 16px;color:#cbd5e1;font-size:14px}
+#menu button{text-align:center;font-weight:700;background:#2b313c;color:#fff}
+#menu #mulaiBtn{background:#27ae60;font-size:20px;padding:16px}
+#menu ul{text-align:left;font-size:14px;line-height:1.5;color:#cbd5e1;padding-left:18px}
+#menu .vol-bar{margin-top:10px}
 </style><link rel="manifest" href="../manifest.json">
 </head><body>
+<div id="menu"><div class="isi">
+  <h1>🚌 Bus Sains Nusantara</h1>
+  <p>Rute Bandung – Garut</p>
+  <button id="mulaiBtn" type="button">MULAI</button>
+  <button id="caraBtn" type="button">Cara main</button>
+  <ul id="caraIsi" hidden>
+    <li>Tahan <b>GAS</b> untuk jalan, <b>REM</b> untuk berhenti. Gigi pindah otomatis.</li>
+    <li>Pelankan di bawah <b>15 km/jam</b> di halte supaya penumpang naik.</li>
+    <li>Halte kebablasan? Tekan <b>MUNDUR</b> pelan.</li>
+    <li>Lepas GAS dulu sebelum mengerem. REM di atas 50 km/jam mengurangi kenyamanan.</li>
+    <li>Di tanjakan Nagreg ada 1 kuis. Jawab benar untuk lanjut.</li>
+    <li><b>AUTO</b> membuat bus jalan sendiri.</li>
+  </ul>
+  <div class="vol-bar"><label for="menuVol">Suara</label><input id="menuVol" type="range" min="0" max="200" step="5"><span id="menuVolText"></span></div>
+</div></div>
 <div id="app">
   <div class="stage">
     <canvas id="c" width="360" height="180"></canvas>
@@ -1438,6 +1462,24 @@ function selesai() {
   el("p", `Halte disinggahi: ${halteSinggah}/${HALTES.length} • Kenyamanan: ${nyaman}/100 • Kuis benar langsung: ${skorBenar}/${CHECKPOINTS.length} • Penumpang: ${penumpang} orang.`);
   el("button", "Main lagi", () => location.reload());
 }
+
+// menu awal
+const menu = document.getElementById("menu"), menuVol = document.getElementById("menuVol");
+function samakanSuara() {
+  menuVol.value = volSlider.value;
+  document.getElementById("menuVolText").textContent = volSlider.value + "%";
+}
+samakanSuara();
+menuVol.oninput = () => { volSlider.value = menuVol.value; volSlider.oninput(); samakanSuara(); };
+document.getElementById("caraBtn").onclick = () => {
+  const c = document.getElementById("caraIsi"); c.hidden = !c.hidden;
+};
+document.getElementById("mulaiBtn").onclick = () => {
+  if (daftarSoal.length === 0) return; // soal belum termuat
+  samakanSuara();
+  menu.hidden = true;
+  nyalakanMesin();
+};
 
 requestAnimationFrame(loop);
 fetch(SOAL).then(r => r.json()).then(d => {
