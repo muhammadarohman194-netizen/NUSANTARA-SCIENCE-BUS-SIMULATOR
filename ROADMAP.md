@@ -3,7 +3,7 @@
 Simulator bus Indonesia untuk bermain sambil belajar sains.
 
 <!-- progres:mulai -->
-**Progres: ████████░░░░░░░░░░░░ 41% (13/31 tugas)**
+**Progres: █████████░░░░░░░░░░░ 45% (14/31 tugas)**
 <!-- progres:akhir -->
 
 Tandai tugas selesai dengan `python Tools/selesai.py <nomor>`, satu per satu.
@@ -26,7 +26,7 @@ Lama tiap tahap adalah perkiraan kasar untuk 1–2 jam kerja per hari.
 ## Tahap 3 — Matangkan prototipe (HP, ±1–2 bulan)
 - [x] 3.1 Layar menu awal: mulai, suara, cara main
 - [x] 3.2 Simpan skor terbaik di HP
-- [ ] 3.3 Bank soal 30 pertanyaan, sudah dicek kebenarannya
+- [x] 3.3 Bank soal 30 pertanyaan, sudah dicek kebenarannya
 - [ ] 3.4 Dicoba minimal 5 orang, catat masukannya
 - [ ] 3.5 Perbaiki masalah dari masukan tersebut
 - [x] 3.6 Rancangan rute dan bus pertama untuk versi 3D
