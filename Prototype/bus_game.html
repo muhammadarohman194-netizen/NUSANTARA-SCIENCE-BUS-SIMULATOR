@@ -159,6 +159,11 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
 #kontrol #pintuBtn{flex:0.78;min-width:52px;background:#334155;color:#e2e8f0;font-size:11px;line-height:1.15;padding:6px 4px;border:2px solid #475569;box-shadow:0 3px 0 #1e293b}
 #kontrol #pintuBtn.siap{background:#d97706;border-color:#fde047;color:#fff;box-shadow:0 0 12px rgba(250,204,21,.65),0 3px 0 #92400e}
 #kontrol #pintuBtn.buka{background:#16a34a;border-color:#86efac;color:#fff;box-shadow:0 3px 0 #14532d}
+#petaSvg .pin.terkunci{opacity:.58}
+#petaSvg .pin.terkunci .pin-dot{fill:#475569;stroke:#94a3b8}
+#petaSvg .pin.selesai .pin-dot{fill:#facc15;stroke:#fff}
+#petaSvg .pin-lock{font-size:8px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#petaLockMsg{margin-top:4px;font-size:11.5px;color:#fde047;min-height:14px;font-weight:700}
 </style><link rel="manifest" href="../manifest.json">
 </head><body>
 <div id="menu"><div class="isi">
@@ -171,36 +176,46 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
     <button id="vehBalap" type="button">🏎️ Mobil Balap GT</button>
   </div>
   <div id="petaWrap">
-    <svg id="petaSvg" viewBox="0 0 420 155" aria-label="Peta Indonesia">
-      <!-- Garis khatulistiwa halus -->
-      <line x1="0" y1="62" x2="420" y2="62" stroke="rgba(125,211,252,0.18)" stroke-dasharray="4 4"/>
-      <!-- Sumatra -->
-      <path id="pulau-sumatra" class="pulau" d="M26,28 L42,24 L62,48 L88,74 L106,96 L96,104 L74,84 L50,58 L30,38 Z"/>
-      <!-- Jawa -->
-      <path id="pulau-jabar" class="pulau" d="M108,109 L136,107 L166,112 L190,115 L188,124 L156,121 L126,118 L106,116 Z"/>
-      <!-- Bali & Nusa Tenggara -->
-      <path id="pulau-bali" class="pulau" d="M196,116 L210,115 L224,117 L246,118 L268,120 L266,126 L242,125 L220,124 L196,123 Z"/>
-      <!-- Kalimantan -->
-      <path id="pulau-kalimantan" class="pulau" d="M150,36 L176,26 L206,30 L218,46 L216,74 L196,86 L168,84 L150,66 Z"/>
-      <!-- Sulawesi -->
-      <path id="pulau-sulawesi" class="pulau" d="M236,42 L252,38 L260,52 L248,60 L256,74 L248,92 L236,88 L238,70 L226,64 L228,48 Z"/>
-      <!-- Maluku -->
-      <path class="pulau" d="M278,52 L292,50 L296,68 L286,74 L276,66 Z"/>
-      <path class="pulau" d="M294,82 L310,80 L312,92 L294,92 Z"/>
-      <!-- Papua -->
-      <path id="pulau-papua" class="pulau" d="M322,52 L346,44 L366,54 L402,62 L408,82 L396,106 L372,96 L354,84 L334,76 L320,64 Z"/>
-      <!-- Pin interaktif 6 wilayah Indonesia -->
-      <g class="pin" data-peta="sumatra"><circle class="pin-ring" cx="62" cy="54" r="9"/><circle class="pin-dot" cx="62" cy="54" r="5"/><text class="pin-lbl" x="62" y="42">Sumatra</text></g>
-      <g class="pin" data-peta="jabar"><circle class="pin-ring" cx="128" cy="113" r="9"/><circle class="pin-dot" cx="128" cy="113" r="5"/><text class="pin-lbl" x="128" y="136">Jawa Barat</text></g>
-      <g class="pin" data-peta="bali"><circle class="pin-ring" cx="204" cy="119" r="9"/><circle class="pin-dot" cx="204" cy="119" r="5"/><text class="pin-lbl" x="204" y="142">Bali</text></g>
-      <g class="pin" data-peta="kalimantan"><circle class="pin-ring" cx="192" cy="56" r="9"/><circle class="pin-dot" cx="192" cy="56" r="5"/><text class="pin-lbl" x="184" y="21">Kalimantan</text></g>
-      <g class="pin" data-peta="sulawesi"><circle class="pin-ring" cx="242" cy="66" r="9"/><circle class="pin-dot" cx="242" cy="66" r="5"/><text class="pin-lbl" x="242" y="34">Sulawesi</text></g>
-      <g class="pin" data-peta="papua"><circle class="pin-ring" cx="372" cy="70" r="9"/><circle class="pin-dot" cx="372" cy="70" r="5"/><text class="pin-lbl" x="372" y="42">Papua</text></g>
+    <svg id="petaSvg" viewBox="0 0 420 175" aria-label="Peta Dunia">
+      <!-- Garis grid peta dunia -->
+      <line x1="0" y1="92" x2="420" y2="92" stroke="rgba(125,211,252,0.18)" stroke-dasharray="4 4"/>
+      <line x1="140" y1="0" x2="140" y2="175" stroke="rgba(125,211,252,0.08)"/>
+      <line x1="280" y1="0" x2="280" y2="175" stroke="rgba(125,211,252,0.08)"/>
+      <!-- Amerika Utara -->
+      <path id="pulau-amerika" class="pulau" d="M26,24 L92,18 L112,38 L100,68 L84,78 L72,88 L56,74 L38,56 L22,42 Z"/>
+      <!-- Amerika Selatan -->
+      <path class="pulau" d="M84,96 L112,98 L124,122 L110,152 L96,162 L88,136 L78,112 Z"/>
+      <!-- Eropa -->
+      <path id="pulau-eropa" class="pulau" d="M188,26 L236,24 L244,44 L224,54 L200,52 L186,44 Z"/>
+      <!-- Afrika -->
+      <path class="pulau" d="M186,62 L226,62 L242,84 L232,126 L212,146 L196,120 L182,88 Z"/>
+      <!-- Asia -->
+      <path id="pulau-asia" class="pulau" d="M244,24 L356,22 L374,48 L352,72 L318,78 L294,76 L266,68 L244,50 Z"/>
+      <!-- Kepulauan Indonesia -->
+      <path id="pulau-sumatra" class="pulau" d="M286,92 L298,90 L306,102 L296,106 Z"/>
+      <path id="pulau-jabar" class="pulau" d="M302,107 L316,108 L314,113 L301,112 Z"/>
+      <path id="pulau-bali" class="pulau" d="M318,109 L327,110 L326,114 L318,113 Z"/>
+      <path id="pulau-kalimantan" class="pulau" d="M310,90 L326,88 L328,102 L312,103 Z"/>
+      <path id="pulau-sulawesi" class="pulau" d="M332,90 L340,90 L339,104 L331,103 Z"/>
+      <path id="pulau-papua" class="pulau" d="M348,94 L374,94 L378,106 L352,105 Z"/>
+      <!-- Australia -->
+      <path class="pulau" d="M326,126 L368,124 L374,148 L346,154 L322,142 Z"/>
+      <!-- Pin berurutan: 1-6 Indonesia (Sabang->Merauke), 7-9 Internasional -->
+      <g class="pin" data-peta="sumatra"><circle class="pin-ring" cx="294" cy="96" r="8"/><circle class="pin-dot" cx="294" cy="96" r="5"/><text class="pin-lock" x="294" y="96"></text><text class="pin-lbl" x="275" y="109">1.SBG</text></g>
+      <g class="pin" data-peta="jabar"><circle class="pin-ring" cx="308" cy="111" r="8"/><circle class="pin-dot" cx="308" cy="111" r="5"/><text class="pin-lock" x="308" y="111"></text><text class="pin-lbl" x="300" y="126">2.JBR</text></g>
+      <g class="pin" data-peta="bali"><circle class="pin-ring" cx="322" cy="112" r="8"/><circle class="pin-dot" cx="322" cy="112" r="5"/><text class="pin-lock" x="322" y="112"></text><text class="pin-lbl" x="324" y="126">3.BLI</text></g>
+      <g class="pin" data-peta="kalimantan"><circle class="pin-ring" cx="319" cy="95" r="8"/><circle class="pin-dot" cx="319" cy="95" r="5"/><text class="pin-lock" x="319" y="95"></text><text class="pin-lbl" x="316" y="83">4.KLM</text></g>
+      <g class="pin" data-peta="sulawesi"><circle class="pin-ring" cx="336" cy="97" r="8"/><circle class="pin-dot" cx="336" cy="97" r="5"/><text class="pin-lock" x="336" y="97"></text><text class="pin-lbl" x="342" y="86">5.SLW</text></g>
+      <g class="pin" data-peta="papua"><circle class="pin-ring" cx="364" cy="99" r="8"/><circle class="pin-dot" cx="364" cy="99" r="5"/><text class="pin-lock" x="364" y="99"></text><text class="pin-lbl" x="382" y="109">6.MRK</text></g>
+      <g class="pin" data-peta="asia"><circle class="pin-ring" cx="352" cy="48" r="9"/><circle class="pin-dot" cx="352" cy="48" r="5.5"/><text class="pin-lock" x="352" y="48"></text><text class="pin-lbl" x="352" y="34">7.Tokyo</text></g>
+      <g class="pin" data-peta="eropa"><circle class="pin-ring" cx="212" cy="39" r="9"/><circle class="pin-dot" cx="212" cy="39" r="5.5"/><text class="pin-lock" x="212" y="39"></text><text class="pin-lbl" x="212" y="25">8.Eropa</text></g>
+      <g class="pin" data-peta="amerika"><circle class="pin-ring" cx="62" cy="48" r="9"/><circle class="pin-dot" cx="62" cy="48" r="5.5"/><text class="pin-lock" x="62" y="48"></text><text class="pin-lbl" x="62" y="34">9.USA</text></g>
     </svg>
     <div id="petaInfo">
-      <span id="petaNama">📍 Jawa Barat: Bandung – Garut</span>
-      <small id="petaTerm">Terminal Garut</small>
+      <span id="petaNama">📍 Sumatra (Sabang): Sabang – Danau Toba</span>
+      <small id="petaTerm">Terbuka: 1/9</small>
     </div>
+    <div id="petaLockMsg"></div>
     <select id="petaSelect" hidden></select>
   </div>
   <div class="sel-row">
@@ -349,6 +364,27 @@ const MAPS_INDONESIA = [
     halte: ["Abepura", "Kotaraja", "Waena", "Haway", "Doyo Baru"],
     langit1: "#1f9be0", langit2: "#c9f1ff", gunung: "#2e6d80", bukit: "#2d9c66", tanah: "#257d50",
     tema: "papua", labelTanjakan: "Tanjakan Waena 6%"
+  },
+  {
+    id: "asia", pulau: "Asia • Jepang (SMP)", nama: "Tokyo – Gunung Fuji",
+    terminal: "Terminal Tokyo",
+    halte: ["Shinjuku", "Yokohama", "Odawara", "Hakone", "Fujiyoshida"],
+    langit1: "#3b82f6", langit2: "#fde68a", gunung: "#475569", bukit: "#4f9a65", tanah: "#357a49",
+    tema: "jawa", labelTanjakan: "Tanjakan Hakone 6%"
+  },
+  {
+    id: "eropa", pulau: "Eropa • Swiss (SMA)", nama: "Zurich – Pegunungan Alpen",
+    terminal: "Terminal Zurich",
+    halte: ["Basel", "Lucerne", "Interlaken", "Lauterbrunnen", "St. Moritz"],
+    langit1: "#2563eb", langit2: "#e0f2fe", gunung: "#64748b", bukit: "#528a68", tanah: "#3c6e50",
+    tema: "sumatra", labelTanjakan: "Tanjakan Alpen 6%"
+  },
+  {
+    id: "amerika", pulau: "Amerika • USA (Universitas)", nama: "Los Angeles – Las Vegas",
+    terminal: "Terminal Los Angeles",
+    halte: ["Santa Monica", "Pasadena", "San Bernardino", "Barstow", "Mojave"],
+    langit1: "#d97706", langit2: "#fef3c7", gunung: "#92400e", bukit: "#b45309", tanah: "#854d0e",
+    tema: "bali", labelTanjakan: "Tanjakan Mojave 6%"
   }
 ];
 
@@ -424,7 +460,8 @@ function defaultGarasi() {
   return {
     koin: 500,
     kendaraan: "bus",
-    petaId: "jabar",
+    petaId: "sumatra",
+    unlockedIdx: 0,
     perf: { mesin: 0, gigi: 0, rem: 0, bobot: 0 },
     cat: "kuning",
     velg: "silver",
@@ -483,7 +520,14 @@ let REM_MULT = 1.0;
 
 function terapkanKendaraanDanModif() {
   vehAktif = KENDARAAN_DEF[garasi.kendaraan] || KENDARAAN_DEF.bus;
-  petaAktif = MAPS_INDONESIA.find(p => p.id === garasi.petaId) || MAPS_INDONESIA[0];
+  if (typeof garasi.unlockedIdx !== "number" || garasi.unlockedIdx < 0) garasi.unlockedIdx = 0;
+  let pIdx = MAPS_INDONESIA.findIndex(p => p.id === garasi.petaId);
+  if (pIdx < 0) pIdx = 0;
+  if (pIdx > garasi.unlockedIdx) {
+    pIdx = garasi.unlockedIdx;
+    garasi.petaId = MAPS_INDONESIA[pIdx].id;
+  }
+  petaAktif = MAPS_INDONESIA[pIdx];
   const mLv = garasi.perf.mesin || 0;
   const gLv = garasi.perf.gigi || 0;
   const rLv = garasi.perf.rem || 0;
@@ -2165,7 +2209,7 @@ function tanya() {
   el("h3", `🏁 Tiba di ${petaAktif.terminal}!`);
   el("p", nextMap
     ? `Jawab pertanyaan ini dulu untuk membuka misi berikutnya ke ${nextMap.pulau} (${nextMap.terminal}).`
-    : "Ini misi terakhir Sabang – Merauke! Jawab pertanyaan ini untuk menamatkan perjalanan.");
+    : "Ini misi terakhir Dunia (Terminal Los Angeles)! Jawab pertanyaan ini untuk menamatkan seluruh perjalanan.");
   el("p", `${pembicara}: "` + sesuaikan(soalAktif.question) + '"');
   [...soalAktif.options].sort(() => Math.random() - 0.5).forEach(o =>
     el("button", o.text, () => jawab(o.id)));
@@ -2180,7 +2224,12 @@ function jawab(id) {
     initAudio();
     if (cpAktif) cpAktif.done = true;
     skorBenar += 1;
-    garasi.koin += 50; simpanGarasi();
+    garasi.koin += 50;
+    const curIdx = MAPS_INDONESIA.findIndex(p => p.id === petaAktif.id);
+    if (curIdx >= (garasi.unlockedIdx || 0) && curIdx < MAPS_INDONESIA.length - 1) {
+      garasi.unlockedIdx = curIdx + 1;
+    }
+    simpanGarasi();
     jedaKuis = false;
     toastTeks = `✓ Benar! Misi terbuka (+50 koin)`;
     toastTimer = 2.4;
@@ -2220,7 +2269,7 @@ function selesai() {
     nextBtn.style.background = "#16a34a";
     nextBtn.style.fontWeight = "800";
   } else {
-    el("h3", "🇮🇩 Misi Sabang – Merauke Tuntas!");
+    el("h3", "🌍 Misi Indonesia – Dunia Tuntas!");
     const resetBtn = el("button", "↻ Mulai Lagi dari Sabang", () => {
       garasi.petaId = MAPS_INDONESIA[0].id;
       simpanGarasi();
@@ -2285,26 +2334,44 @@ for (const p of MAPS_INDONESIA) {
   petaSelect.appendChild(opt);
 }
 function sinkronPetaSvg() {
+  const unlocked = garasi.unlockedIdx || 0;
   const pins = document.querySelectorAll("#petaSvg .pin");
   const pulaus = document.querySelectorAll("#petaSvg .pulau");
   pulaus.forEach(el => el.classList.remove("aktif"));
   const pEl = document.getElementById("pulau-" + garasi.petaId);
   if (pEl) pEl.classList.add("aktif");
   pins.forEach(pin => {
-    const aktif = pin.dataset.peta === garasi.petaId;
+    const id = pin.dataset.peta;
+    const idx = MAPS_INDONESIA.findIndex(p => p.id === id);
+    const terkunci = idx > unlocked;
+    const selesai = idx < unlocked;
+    const aktif = id === garasi.petaId;
     pin.classList.toggle("aktif", aktif);
+    pin.classList.toggle("terkunci", terkunci);
+    pin.classList.toggle("selesai", selesai && !aktif);
     const ring = pin.querySelector(".pin-ring");
     if (ring) ring.style.display = aktif ? "" : "none";
+    const lockTxt = pin.querySelector(".pin-lock");
+    if (lockTxt) lockTxt.textContent = terkunci ? "🔒" : (selesai ? "✓" : "");
   });
   const pn = document.getElementById("petaNama");
   const pt = document.getElementById("petaTerm");
   if (pn) pn.textContent = `📍 ${petaAktif.pulau}: ${petaAktif.nama}`;
-  if (pt) pt.textContent = petaAktif.terminal;
+  if (pt) pt.textContent = `Terbuka: ${unlocked + 1}/${MAPS_INDONESIA.length}`;
 }
 document.querySelectorAll("#petaSvg .pin").forEach(pin => {
   pin.onclick = () => {
     const id = pin.dataset.peta;
     if (!id) return;
+    const idx = MAPS_INDONESIA.findIndex(p => p.id === id);
+    const unlocked = garasi.unlockedIdx || 0;
+    const msgEl = document.getElementById("petaLockMsg");
+    if (idx > unlocked) {
+      const prev = MAPS_INDONESIA[idx - 1];
+      if (msgEl) msgEl.textContent = `🔒 Terkunci! Selesaikan misi ${prev.terminal} dulu.`;
+      return;
+    }
+    if (msgEl) msgEl.textContent = "";
     garasi.petaId = id;
     petaSelect.value = id;
     simpanGarasi();
