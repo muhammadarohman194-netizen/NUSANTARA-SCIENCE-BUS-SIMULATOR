@@ -232,6 +232,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   <div class="stage">
     <canvas id="c" width="360" height="180"></canvas>
     <div class="top-btns">
+      <button id="stageBengkelBtn" type="button" aria-label="Bengkel" title="Buka Bengkel">🔧</button>
       <button id="fsBtn" type="button" aria-label="Layar penuh" title="Layar penuh">⛶</button>
       <button id="audioBtn" type="button" aria-label="Suara" title="Suara">🔊</button>
     </div>
@@ -2075,6 +2076,9 @@ function selesai() {
   garasi.koin += koinDapat; simpanGarasi();
   el("p", `🪙 +${koinDapat} Koin! Total koin: ${garasi.koin}`);
   el("p", pakaiAuto ? "AUTO dipakai, skor tidak dicatat sebagai rekor." : (rekorBaru ? "🏆 Rekor baru!" : `🏆 Skor terbaik: ${lama}`));
+  const bkBtnFin = el("button", "🔧 Buka Bengkel", () => bukaBengkel());
+  bkBtnFin.style.background = "#d97706";
+  bkBtnFin.style.fontWeight = "800";
   el("button", "Main lagi", () => location.reload());
 }
 
@@ -2273,12 +2277,16 @@ function renderBengkel() {
   buatCardSwatch("🖼️ Latar Belakang Speedometer", SPEEDO_BG_LIST, "speedoBg", "ownedSpeedoBg", true);
 }
 
-document.getElementById("bengkelBtn").onclick = () => {
+function bukaBengkel() {
   renderBengkel();
   bengkelEl.hidden = false;
-};
+}
+document.getElementById("bengkelBtn").onclick = bukaBengkel;
+const stageBengkelBtn = document.getElementById("stageBengkelBtn");
+if (stageBengkelBtn) stageBengkelBtn.onclick = bukaBengkel;
 document.getElementById("bkClose").onclick = () => {
   bengkelEl.hidden = true;
+  terapkanKendaraanDanModif();
 };
 
 sinkronKendaraanBtn();
