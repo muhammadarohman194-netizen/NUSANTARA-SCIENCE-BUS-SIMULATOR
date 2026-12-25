@@ -1661,47 +1661,208 @@ function gambarKameraSupir() {
   const bgSp = SPEEDO_BG_LIST.find(b => b.id === garasi.speedoBg) || SPEEDO_BG_LIST[0];
   const catObj = CAT_LIST.find(c => c.id === garasi.cat) || CAT_LIST[0];
 
-  // Langit & pegunungan dari kaca depan
-  const langit = ctx.createLinearGradient(0, 0, 0, 86);
+  // Horizon & tikungan dinamis: tanjakan beneran naik, turunan turun, tikungan belok!
+  const targetHor = isTanjakan() ? 66 : (isTurunan() ? 98 : 82);
+  const targetCurve = isTikungan() ? Math.sin(jarak * 0.055) * 62 : 0;
+  window._supHorY = (window._supHorY ?? 82) + (targetHor - (window._supHorY ?? 82)) * 0.1;
+  window._supCurve = (window._supCurve ?? 0) + (targetCurve - (window._supCurve ?? 0)) * 0.1;
+  const horY = window._supHorY;
+  const curve = window._supCurve;
+  const vpX = 180 + curve;
+  const botY = 146;
+
+  // Helper proyeksi 3D sederhana (z: 0 = dekat kamera, 1 = di horizon)
+  const projRoadX = (z, laneOffset) => {
+    const k = 1 - z; // 0 di horizon, 1 di bawah
+    const center = vpX + (180 - vpX) * (k * k);
+    const halfW = 24 + 148 * k;
+    return center + laneOffset * halfW;
+  };
+  const projY = (z) => horY + (botY - horY) * (1 - z) * (1 - z * 0.25);
+
+  // Langit & pegunungan
+  const langit = ctx.createLinearGradient(0, 0, 0, horY + 4);
   langit.addColorStop(0, basah ? "#475569" : petaAktif.langit1);
   langit.addColorStop(1, basah ? "#94a3b8" : petaAktif.langit2);
-  ctx.fillStyle = langit; ctx.fillRect(0, 0, 360, 86);
+  ctx.fillStyle = langit; ctx.fillRect(0, 0, 360, horY + 6);
 
-  // Gunung di horizon
+  // Gunung di horizon (ikut bergeser saat tikungan)
+  const gxShift = -curve * 0.35;
   ctx.fillStyle = basah ? "#475569" : petaAktif.gunung;
-  ctx.beginPath(); ctx.moveTo(-10, 84); ctx.lineTo(70, 44); ctx.lineTo(135, 76); ctx.lineTo(225, 38); ctx.lineTo(310, 74); ctx.lineTo(370, 50); ctx.lineTo(370, 84); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-40, horY + 4);
+  ctx.lineTo(50 + gxShift, horY - 36);
+  ctx.lineTo(125 + gxShift, horY - 6);
+  ctx.lineTo(220 + gxShift, horY - 42);
+  ctx.lineTo(310 + gxShift, horY - 8);
+  ctx.lineTo(380 + gxShift, horY - 30);
+  ctx.lineTo(410, horY + 4);
+  ctx.closePath(); ctx.fill();
 
-  // Tanah sisi kiri/kanan jalan perspektif
-  ctx.fillStyle = petaAktif.tanah; ctx.fillRect(0, 82, 360, 62);
+  // Tanah / padang rumput
+  ctx.fillStyle = petaAktif.tanah; ctx.fillRect(0, horY, 360, 150 - horY);
 
-  // Jalan aspal perspektif (trapesium)
+  // Jalan aspal melengkung perspektif (Quadratic Bezier)
+  const ctrlX = vpX * 0.72 + 180 * 0.28;
+  const ctrlY = (horY + botY) * 0.5;
   ctx.fillStyle = basah ? "#1e293b" : "#334155";
-  ctx.beginPath(); ctx.moveTo(154, 82); ctx.lineTo(206, 82); ctx.lineTo(340, 146); ctx.lineTo(20, 146); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(vpX - 24, horY);
+  ctx.lineTo(vpX + 24, horY);
+  ctx.quadraticCurveTo(ctrlX + 86, ctrlY, 352, botY);
+  ctx.lineTo(8, botY);
+  ctx.quadraticCurveTo(ctrlX - 86, ctrlY, vpX - 24, horY);
+  ctx.closePath(); ctx.fill();
 
-  // Garis marka jalan bergerak mendekat
-  const offset = (jarak * 0.45) % 1;
+  // Bahu jalan putih kiri & kanan
+  ctx.strokeStyle = "rgba(226,232,240,0.65)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(vpX - 24, horY); ctx.quadraticCurveTo(ctrlX - 86, ctrlY, 8, botY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(vpX + 24, horY); ctx.quadraticCurveTo(ctrlX + 86, ctrlY, 352, botY); ctx.stroke();
+
+  // Garis marka kuning putus-putus bergerak mengikuti belokan & tanjakan
+  const offset = (jarak * 0.48) % 1;
   ctx.fillStyle = "#facc15";
-  for (let i = 0; i < 6; i++) {
-    const t = (i + offset) / 6;
-    const y = 84 + t * t * 62;
-    const w = 1.5 + t * 4;
-    const h = 3 + t * 9;
-    ctx.fillRect(180 - w / 2, y, w, h);
+  for (let i = 0; i < 7; i++) {
+    const t = (i + offset) / 7;
+    const z = Math.max(0.02, 1 - t);
+    const x = projRoadX(z, 0);
+    const y = projY(z);
+    const w = 1.4 + t * 4.2;
+    const h = 2.5 + t * 9;
+    ctx.fillRect(x - w / 2, y, w, h);
+  }
+
+  // Pohon & tiang pinggir jalan perspektif
+  const pOff = (jarak * 0.16) % 1;
+  for (let i = 0; i < 5; i++) {
+    const t = (i + pOff) / 5;
+    const z = 1 - t;
+    const sc = 0.25 + t * 0.95;
+    const y = projY(z);
+    const lx = projRoadX(z, -1.28);
+    const rx = projRoadX(z, 1.28);
+    ctx.fillStyle = "#5b3a1e";
+    ctx.fillRect(lx - 2 * sc, y - 18 * sc, 4 * sc, 18 * sc);
+    ctx.fillRect(rx - 2 * sc, y - 18 * sc, 4 * sc, 18 * sc);
+    ctx.fillStyle = "#166534";
+    ctx.beginPath(); ctx.arc(lx, y - 22 * sc, 9 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(rx, y - 22 * sc, 9 * sc, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Halte & penumpang asli di tepi kanan jalan saat mendekat!
+  for (const h of HALTES) {
+    const sisa = h.jarak - jarak;
+    if (sisa < -2 || sisa > 115) continue;
+    const z = Math.max(0.02, Math.min(0.98, sisa / 115));
+    const sc = 0.35 + (1 - z) * 1.15;
+    const hx = projRoadX(z, 1.18);
+    const hy = projY(z);
+    // Bangunan halte
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(hx - 14 * sc, hy - 26 * sc, 2.5 * sc, 26 * sc);
+    ctx.fillRect(hx + 12 * sc, hy - 26 * sc, 2.5 * sc, 26 * sc);
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillRect(hx - 18 * sc, hy - 30 * sc, 36 * sc, 6 * sc);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(hx - 10 * sc, hy - 24 * sc, 18 * sc, 4 * sc);
+    // Penumpang menunggu (melambai kalau belum naik)
+    if (!h.naik) {
+      for (let k = 0; k < h.jumlah; k++) {
+        const px = hx + (k * 9 - 5) * sc;
+        ctx.fillStyle = h.warna[k % h.warna.length];
+        ctx.fillRect(px - 2.5 * sc, hy - 14 * sc, 5 * sc, 9 * sc);
+        ctx.fillStyle = "#fde68a";
+        ctx.beginPath(); ctx.arc(px, hy - 17 * sc, 3 * sc, 0, Math.PI * 2); ctx.fill();
+        if (sisa < 45) {
+          const wv = Math.sin(waktu * 12 + k) * 3 * sc;
+          ctx.strokeStyle = "#fde68a"; ctx.lineWidth = Math.max(1, 1.5 * sc);
+          ctx.beginPath(); ctx.moveTo(px + 2 * sc, hy - 12 * sc); ctx.lineTo(px + 6 * sc, hy - 18 * sc + wv); ctx.stroke();
+        }
+      }
+    }
+    if (sisa < 55) {
+      const idx = HALTES.indexOf(h);
+      ctx.fillStyle = "rgba(22,101,52,0.92)";
+      ctx.fillRect(hx - 22 * sc, hy - 41 * sc, 44 * sc, 9 * sc);
+      ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.max(5, 6.2 * sc)}px sans-serif`;
+      ctx.textAlign = "center"; ctx.fillText(NAMA_HALTE[idx] || "Halte", hx, hy - 34 * sc); ctx.textAlign = "left";
+    }
+  }
+
+  // Mobil-mobil lalu lintas berseliweran di jalur kiri (berlawanan arah)
+  for (const c of TRAFFIC) {
+    const sisa = c.jarak - jarak;
+    if (sisa < 0 || sisa > 125) continue;
+    const z = Math.max(0.03, Math.min(0.98, sisa / 125));
+    const sc = 0.25 + (1 - z) * 1.35;
+    const cx = projRoadX(z, -0.46);
+    const cy = projY(z);
+    if (c.tipe === "truk") {
+      ctx.fillStyle = c.warna; ctx.fillRect(cx - 12 * sc, cy - 22 * sc, 24 * sc, 18 * sc);
+      ctx.fillStyle = "#f97316"; ctx.fillRect(cx - 11 * sc, cy - 12 * sc, 22 * sc, 10 * sc);
+      ctx.fillStyle = "#bae6fd"; ctx.fillRect(cx - 8 * sc, cy - 19 * sc, 16 * sc, 6 * sc);
+    } else if (c.tipe === "motor") {
+      ctx.fillStyle = c.warna; ctx.fillRect(cx - 4 * sc, cy - 10 * sc, 8 * sc, 9 * sc);
+      ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(cx, cy - 14 * sc, 3.2 * sc, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = c.warna; ctx.fillRect(cx - 12 * sc, cy - 12 * sc, 24 * sc, 10 * sc);
+      ctx.fillStyle = "#bae6fd"; ctx.fillRect(cx - 9 * sc, cy - 17 * sc, 18 * sc, 6 * sc);
+      // Lampu depan mobil lawan arah
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(cx - 10 * sc, cy - 6 * sc, 4 * sc, 2.5 * sc);
+      ctx.fillRect(cx + 6 * sc, cy - 6 * sc, 4 * sc, 2.5 * sc);
+    }
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(cx - 10 * sc, cy - 2.5 * sc, 5 * sc, 3 * sc);
+    ctx.fillRect(cx + 5 * sc, cy - 2.5 * sc, 5 * sc, 3 * sc);
+  }
+
+  // Gerbang Terminal & papan SELAMAT DATANG saat mendekati finish!
+  const sisaFin = FINISH - jarak;
+  if (sisaFin >= -2 && sisaFin <= 145) {
+    const z = Math.max(0.02, Math.min(0.98, sisaFin / 145));
+    const sc = 0.28 + (1 - z) * 1.15;
+    const gx = projRoadX(z, 0);
+    const gy = projY(z);
+    const gw = 115 * sc;
+    const gh = 48 * sc;
+    // Pilar kiri & kanan gerbang
+    ctx.fillStyle = "#166534";
+    ctx.fillRect(gx - gw / 2 - 6 * sc, gy - gh, 10 * sc, gh);
+    ctx.fillRect(gx + gw / 2 - 4 * sc, gy - gh, 10 * sc, gh);
+    // Spanduk atas gerbang
+    ctx.fillStyle = "#14532d";
+    ctx.fillRect(gx - gw / 2 - 8 * sc, gy - gh - 18 * sc, gw + 16 * sc, 20 * sc);
+    ctx.strokeStyle = "#facc15"; ctx.lineWidth = Math.max(1, 1.5 * sc);
+    ctx.strokeRect(gx - gw / 2 - 8 * sc, gy - gh - 18 * sc, gw + 16 * sc, 20 * sc);
+    ctx.fillStyle = "#fef08a";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `900 ${Math.max(5.5, 8.5 * sc)}px sans-serif`;
+    ctx.fillText("SELAMAT DATANG", gx, gy - gh - 11 * sc);
+    ctx.fillStyle = "#fff";
+    ctx.font = `bold ${Math.max(4.5, 6.2 * sc)}px sans-serif`;
+    ctx.fillText(petaAktif.terminal.toUpperCase(), gx, gy - gh - 3 * sc);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    // Bangunan terminal di samping kanan gerbang
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(gx + gw / 2 + 8 * sc, gy - 34 * sc, 42 * sc, 34 * sc);
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(gx + gw / 2 + 4 * sc, gy - 40 * sc, 50 * sc, 7 * sc);
   }
 
   // Pilar A kiri & kanan + bingkai atas
   ctx.fillStyle = "#0f172a";
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(30, 0); ctx.lineTo(16, 130); ctx.lineTo(0, 130); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(360, 0); ctx.lineTo(330, 0); ctx.lineTo(344, 130); ctx.lineTo(360, 130); ctx.closePath(); ctx.fill();
-  ctx.fillRect(0, 0, 360, 14);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(26, 0); ctx.lineTo(14, 130); ctx.lineTo(0, 130); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(360, 0); ctx.lineTo(334, 0); ctx.lineTo(346, 130); ctx.lineTo(360, 130); ctx.closePath(); ctx.fill();
+  ctx.fillRect(0, 0, 360, 13);
 
-  // Spion dalam (memperlihatkan penumpang di belakang)
-  ctx.fillStyle = "#1e293b"; ctx.fillRect(138, 12, 84, 22);
-  ctx.fillStyle = "#93c5fd"; ctx.fillRect(142, 15, 76, 16);
+  // Spion dalam digeser sedikit ke kiri supaya tidak tertumpuk tombol kamera!
+  ctx.fillStyle = "#1e293b"; ctx.fillRect(72, 11, 78, 20);
+  ctx.fillStyle = "#93c5fd"; ctx.fillRect(76, 14, 70, 14);
   for (let i = 0; i < Math.min(4, penumpang); i++) {
     ctx.fillStyle = "#0f172a";
-    ctx.beginPath(); ctx.arc(154 + i * 17, 23, 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(150 + i * 17, 26, 8, 5);
+    ctx.beginPath(); ctx.arc(87 + i * 16, 21, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(83 + i * 16, 24, 8, 4);
   }
 
   // Wiper aktif saat jalan basah/hujan
@@ -1733,8 +1894,8 @@ function gambarKameraSupir() {
   ctx.fillStyle = "#94a3b8"; ctx.font = "bold 7px sans-serif";
   ctx.fillText("GIGI", 220, 159);
 
-  // Setir di kiri bawah (ikut bergetar pelan saat jalan)
-  const steerAng = absV > 0.5 ? Math.sin(jarak * 0.4) * 0.08 + (isTikungan() ? -0.32 : 0) : 0;
+  // Setir di kiri bawah (ikut belok sesuai tikungan!)
+  const steerAng = (absV > 0.5 ? Math.sin(jarak * 0.4) * 0.06 : 0) + curve * 0.008;
   ctx.save(); ctx.translate(92, 166); ctx.rotate(steerAng);
   ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 7.5;
   ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
