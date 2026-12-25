@@ -3,7 +3,7 @@
 Simulator bus Indonesia untuk bermain sambil belajar sains.
 
 &lt;!-- progres:mulai --&gt;
-**Progres: ███████░░░░░░░░░░░░░ 37% (14/37 tugas)**
+**Progres: ██████░░░░░░░░░░░░░░ 32% (14/43 tugas)**
 &lt;!-- progres:akhir --&gt;
 
 Tandai tugas selesai dengan `python Tools/selesai.py <nomor>`, satu per satu.
@@ -66,6 +66,14 @@ Termux tidak bisa menjalankan Unity Editor. Mulai dari sini perlu laptop.
 - [ ] 7.5 Modifikasi tampilan: warna cat, velg, spoiler, lampu, stiker
 - [ ] 7.6 Simpan setelan garasi & uji coba perbedaan performa di jalan/lintasan
 
-## Nanti (setelah Tahap 7)
+## Tahap 8 — Misi Internasional & Jenjang SMP–Universitas
+- [ ] 8.1 Buka misi Internasional setelah rute Sabang–Merauke tuntas
+- [ ] 8.2 Peta dunia interaktif & rute Asia (jenjang SMP)
+- [ ] 8.3 Rute Eropa & pegunungan Alpen (jenjang SMA)
+- [ ] 8.4 Rute Amerika & sirkuit global (jenjang Universitas)
+- [ ] 8.5 Bank soal bertingkat SMP, SMA, dan Universitas (JSON)
+- [ ] 8.6 Sistem gelar/piala global & progres simpan otomatis
+
+## Nanti (setelah Tahap 8)
 Tidak dihitung dalam progres: karier, rute tambahan, Windows, Play Store,
 dan multiplayer online (butuh server, biaya, dan paling sulit).
