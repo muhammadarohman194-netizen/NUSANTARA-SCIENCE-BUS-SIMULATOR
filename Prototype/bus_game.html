@@ -253,6 +253,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   <div class="stage">
     <canvas id="c" width="360" height="180"></canvas>
     <div class="top-btns">
+      <button id="camBtn" type="button" aria-label="Ganti kamera" title="Ganti sudut kamera">🎥</button>
       <button id="stageBengkelBtn" type="button" aria-label="Bengkel" title="Buka Bengkel">🔧</button>
       <button id="fsBtn" type="button" aria-label="Layar penuh" title="Layar penuh">⛶</button>
       <button id="audioBtn" type="button" aria-label="Suara" title="Suara">🔊</button>
@@ -585,6 +586,18 @@ let suaraId = null;
 let waktu = 0, jedaState = null, autopilot = false;
 let pintuTerbuka = false, pintuAnim = 0, autoHalteTimer = 0, autoHalteTarget = null;
 let haltePopupAktif = null;
+const KAMERA_MODES = ["samping", "supir", "kabin", "pintu", "drone"];
+const KAMERA_LABEL = {
+  samping: "SAMPING",
+  supir: "SUPIR (KOKPIT)",
+  kabin: "DALAM BUS (KENEK)",
+  pintu: "PINTU & KENEK",
+  drone: "DRONE (ATAS)"
+};
+let modeKamera = "samping";
+let kenekAnimTimer = 0;
+let kenekTeks = "";
+const btnCam = document.getElementById("camBtn");
 const btnPintu = document.getElementById("pintuBtn");
 
 // --- Sistem Suara Web Audio API ---
@@ -1152,6 +1165,7 @@ function updateNpc(dt) {
 
   // Animasi pintu bus/mobil halus
   pintuAnim += ((pintuTerbuka ? 1 : 0) - pintuAnim) * Math.min(1, dt * 8);
+  if (kenekAnimTimer > 0) kenekAnimTimer = Math.max(0, kenekAnimTimer - dt);
   // Auto-tutup pintu kalau kendaraan ngebut
   if (pintuTerbuka && Math.abs(v) > 4.2 && !autopilot) {
     setPintu(false);
@@ -1175,8 +1189,12 @@ function updateNpc(dt) {
           h.naik = true;
           penumpang += h.jumlah;
           halteSinggah++;
+          const ongkosKoin = h.jumlah * 15;
+          garasi.koin += ongkosKoin; simpanGarasi();
+          kenekAnimTimer = 3.2;
+          kenekTeks = `Ongkosnya ya! +${ongkosKoin} koin`;
           bunyiDingPenumpang();
-          picuReaksi(`Pak, ikut naik (+${h.jumlah})!`, "Silakan, pegangan ya!", 2.1, 2.5);
+          picuReaksi(`Pak, ikut naik (+${h.jumlah})!`, `Ongkosnya +${ongkosKoin} koin, silakan duduk!`, 2.2, 2.5);
         } else if (!autopilot && toastTimer <= 0.2) {
           toastTeks = "🚪 Tekan PINTU untuk naikkan penumpang!";
           toastTimer = 1.0;
@@ -1636,7 +1654,275 @@ function gambarPapan(teks, x) {
   ctx.fillStyle = "#fff"; ctx.fillText(teks, x - w / 2 + 5, 64);
 }
 
+function gambarKameraSupir() {
+  const basah = isBasah();
+  const absV = Math.abs(v);
+  const temaSp = SPEEDO_LIST.find(t => t.id === garasi.speedo) || SPEEDO_LIST[0];
+  const bgSp = SPEEDO_BG_LIST.find(b => b.id === garasi.speedoBg) || SPEEDO_BG_LIST[0];
+  const catObj = CAT_LIST.find(c => c.id === garasi.cat) || CAT_LIST[0];
+
+  // Langit & pegunungan dari kaca depan
+  const langit = ctx.createLinearGradient(0, 0, 0, 86);
+  langit.addColorStop(0, basah ? "#475569" : petaAktif.langit1);
+  langit.addColorStop(1, basah ? "#94a3b8" : petaAktif.langit2);
+  ctx.fillStyle = langit; ctx.fillRect(0, 0, 360, 86);
+
+  // Gunung di horizon
+  ctx.fillStyle = basah ? "#475569" : petaAktif.gunung;
+  ctx.beginPath(); ctx.moveTo(-10, 84); ctx.lineTo(70, 44); ctx.lineTo(135, 76); ctx.lineTo(225, 38); ctx.lineTo(310, 74); ctx.lineTo(370, 50); ctx.lineTo(370, 84); ctx.closePath(); ctx.fill();
+
+  // Tanah sisi kiri/kanan jalan perspektif
+  ctx.fillStyle = petaAktif.tanah; ctx.fillRect(0, 82, 360, 62);
+
+  // Jalan aspal perspektif (trapesium)
+  ctx.fillStyle = basah ? "#1e293b" : "#334155";
+  ctx.beginPath(); ctx.moveTo(154, 82); ctx.lineTo(206, 82); ctx.lineTo(340, 146); ctx.lineTo(20, 146); ctx.closePath(); ctx.fill();
+
+  // Garis marka jalan bergerak mendekat
+  const offset = (jarak * 0.45) % 1;
+  ctx.fillStyle = "#facc15";
+  for (let i = 0; i < 6; i++) {
+    const t = (i + offset) / 6;
+    const y = 84 + t * t * 62;
+    const w = 1.5 + t * 4;
+    const h = 3 + t * 9;
+    ctx.fillRect(180 - w / 2, y, w, h);
+  }
+
+  // Pilar A kiri & kanan + bingkai atas
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(30, 0); ctx.lineTo(16, 130); ctx.lineTo(0, 130); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(360, 0); ctx.lineTo(330, 0); ctx.lineTo(344, 130); ctx.lineTo(360, 130); ctx.closePath(); ctx.fill();
+  ctx.fillRect(0, 0, 360, 14);
+
+  // Spion dalam (memperlihatkan penumpang di belakang)
+  ctx.fillStyle = "#1e293b"; ctx.fillRect(138, 12, 84, 22);
+  ctx.fillStyle = "#93c5fd"; ctx.fillRect(142, 15, 76, 16);
+  for (let i = 0; i < Math.min(4, penumpang); i++) {
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.arc(154 + i * 17, 23, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(150 + i * 17, 26, 8, 5);
+  }
+
+  // Wiper aktif saat jalan basah/hujan
+  if (basah) {
+    const ang = Math.sin(waktu * 5) * 0.55;
+    ctx.save(); ctx.translate(180, 126); ctx.rotate(ang);
+    ctx.strokeStyle = "#020617"; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -68); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Dasbor kokpit bawah
+  const dashG = ctx.createLinearGradient(0, 120, 0, 180);
+  dashG.addColorStop(0, "#1e293b"); dashG.addColorStop(1, "#090d14");
+  ctx.fillStyle = dashG; ctx.fillRect(0, 120, 360, 60);
+  ctx.fillStyle = catObj.hex; ctx.fillRect(0, 118, 360, 3);
+
+  // Speedometer digital di dalam kokpit (ikut tema Bengkel!)
+  ctx.fillStyle = bgSp.hex;
+  ctx.strokeStyle = temaSp.hex; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.roundRect(142, 126, 98, 42, 6); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = temaSp.hex; ctx.font = "900 18px sans-serif";
+  ctx.fillText(String(Math.round(Math.abs(v * 3.6))), 176, 144);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "bold 7.5px sans-serif";
+  ctx.fillText("km/jam", 176, 159);
+  ctx.fillStyle = "#facc15"; ctx.font = "900 15px sans-serif";
+  ctx.fillText(gigi === -1 ? "R" : (gigi === 0 ? "N" : String(gigi)), 220, 143);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "bold 7px sans-serif";
+  ctx.fillText("GIGI", 220, 159);
+
+  // Setir di kiri bawah (ikut bergetar pelan saat jalan)
+  const steerAng = absV > 0.5 ? Math.sin(jarak * 0.4) * 0.08 + (isTikungan() ? -0.32 : 0) : 0;
+  ctx.save(); ctx.translate(92, 166); ctx.rotate(steerAng);
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 7.5;
+  ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(-30, -3, 60, 6); ctx.fillRect(-4, 0, 8, 30);
+  ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = temaSp.hex; ctx.font = "bold 6px sans-serif";
+  ctx.fillText("NSB", 0, 1);
+  ctx.restore();
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+}
+
+function gambarKameraKabin() {
+  const basah = isBasah();
+  const catObj = CAT_LIST.find(c => c.id === garasi.cat) || CAT_LIST[0];
+  // Langit bergerak di luar jendela
+  const sky = ctx.createLinearGradient(0, 16, 0, 96);
+  sky.addColorStop(0, basah ? "#475569" : petaAktif.langit1);
+  sky.addColorStop(1, basah ? "#94a3b8" : petaAktif.langit2);
+  ctx.fillStyle = sky; ctx.fillRect(0, 16, 360, 82);
+
+  // Bukit luar jendela
+  const off = ((jarak * PX_PER_METER * 0.25) % 160 + 160) % 160;
+  ctx.fillStyle = petaAktif.bukit;
+  for (let x = -off - 40; x < 420; x += 160) {
+    ctx.beginPath(); ctx.arc(x + 80, 98, 62, Math.PI, 0); ctx.fill();
+  }
+
+  // Rangka interior bus (atas, pilar jendela, lantai)
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(0, 0, 360, 22);
+  ctx.fillRect(0, 92, 360, 88);
+  for (let x = 0; x <= 360; x += 90) ctx.fillRect(x - 6, 16, 12, 82);
+  // Lampu kabin LED
+  ctx.fillStyle = "#fef08a";
+  for (let x = 42; x < 340; x += 90) ctx.fillRect(x - 16, 18, 32, 3);
+  // Tiang pegangan atas
+  ctx.fillStyle = "#94a3b8"; ctx.fillRect(10, 30, 340, 2.5);
+  for (let x = 38; x < 330; x += 48) {
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x, 32); ctx.lineTo(x, 42); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, 46, 4, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  // Deretan kursi & penumpang duduk sesuai jumlah penumpang
+  const warnaBaju = ["#38bdf8", "#f472b6", "#a78bfa", "#4ade80", "#fb923c", "#facc15"];
+  const maxKursi = 6;
+  for (let i = 0; i < maxKursi; i++) {
+    const sx = 28 + i * 48;
+    // Sandaran kursi
+    ctx.fillStyle = "#334155";
+    ctx.beginPath(); ctx.roundRect(sx, 86, 26, 44, 5); ctx.fill();
+    ctx.fillStyle = catObj.gelap;
+    ctx.fillRect(sx + 3, 90, 20, 24);
+    if (i < Math.min(maxKursi, penumpang)) {
+      ctx.fillStyle = "#fde68a";
+      ctx.beginPath(); ctx.arc(sx + 13, 84, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = warnaBaju[i % warnaBaju.length];
+      ctx.beginPath(); ctx.roundRect(sx + 4, 92, 18, 22, 4); ctx.fill();
+    }
+  }
+
+  // Supir di pojok kanan depan
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(318, 88, 36, 46);
+  ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(334, 82, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1d4ed8"; ctx.fillRect(325, 90, 18, 26);
+
+  // Lorong bawah
+  ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 134, 360, 46);
+  ctx.fillStyle = "#475569"; ctx.fillRect(0, 132, 360, 3);
+
+  // Kenek berjalan di lorong menagih ongkos
+  const kx = 120 + Math.sin(waktu * 1.4) * 85;
+  ctx.fillStyle = "#1e293b"; ctx.fillRect(kx - 5, 130, 4, 18); ctx.fillRect(kx + 1, 130, 4, 18);
+  ctx.fillStyle = "#0284c7"; ctx.beginPath(); ctx.roundRect(kx - 8, 102, 16, 28, 4); ctx.fill();
+  ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(kx, 94, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#facc15"; ctx.fillRect(kx - 7, 86, 14, 4); // topi kenek
+  if (kenekAnimTimer > 0 || pintuTerbuka) {
+    ctx.fillStyle = "rgba(254,240,138,0.96)";
+    ctx.beginPath(); ctx.roundRect(kx - 58, 60, 116, 20, 8); ctx.fill();
+    ctx.fillStyle = "#422006"; ctx.font = "bold 8px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(kenekTeks || "Ongkosnya ya, Pak/Bu!", kx, 70);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  }
+
+  // Label penumpang
+  ctx.fillStyle = "rgba(15,23,42,0.82)";
+  ctx.beginPath(); ctx.roundRect(8, 26, 106, 18, 6); ctx.fill();
+  ctx.fillStyle = "#fef08a"; ctx.font = "bold 8.5px sans-serif";
+  ctx.fillText(`KABIN • ${penumpang} Penumpang`, 15, 38);
+}
+
+function gambarKameraDrone() {
+  const scroll = jarak * PX_PER_METER * 0.55;
+  const catObj = CAT_LIST.find(c => c.id === garasi.cat) || CAT_LIST[0];
+  // Latar tanah/alam dari atas
+  ctx.fillStyle = petaAktif.tanah; ctx.fillRect(0, 0, 360, 180);
+
+  // Petak sawah / pohon dari atas
+  const step = 90;
+  const start = Math.floor(scroll / step) - 1;
+  for (let i = start; i < start + 6; i++) {
+    const x = i * step - scroll;
+    const j = ((i % 2) + 2) % 2;
+    if (j === 0) {
+      ctx.fillStyle = petaAktif.bukit; ctx.fillRect(x + 6, 8, 56, 36);
+      ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.arc(x + 28, 154, 15, 0, Math.PI * 2); ctx.arc(x + 62, 160, 11, 0, Math.PI * 2); ctx.fill();
+    } else {
+      // Atap rumah dari atas
+      ctx.fillStyle = "#b45309"; ctx.fillRect(x + 16, 14, 34, 24);
+      ctx.fillStyle = "#92400e"; ctx.fillRect(x + 16, 25, 34, 2);
+      ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(x + 68, 26, 14, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Jalan raya 2 jalur dari atas
+  ctx.fillStyle = "#334155"; ctx.fillRect(0, 56, 360, 74);
+  ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, 54, 360, 2); ctx.fillRect(0, 130, 360, 2);
+  const dOff = ((scroll * 1.4) % 44 + 44) % 44;
+  ctx.fillStyle = "#facc15";
+  for (let x = -dOff; x < 380; x += 44) ctx.fillRect(x, 91, 22, 3);
+
+  // Halte tampak dari atas
+  for (const h of HALTES) {
+    const hx = 140 + (h.jarak - jarak) * (PX_PER_METER * 0.55);
+    if (hx > -60 && hx < 400) {
+      ctx.fillStyle = "#1e3a8a"; ctx.fillRect(hx - 14, 38, 34, 14);
+      ctx.fillStyle = "#facc15"; ctx.fillRect(hx - 12, 40, 8, 10);
+    }
+  }
+
+  // Traffic tampak dari atas (jalur atas)
+  for (const c of TRAFFIC) {
+    const tx = 140 + (c.jarak - jarak) * (PX_PER_METER * 0.55);
+    if (tx > -60 && tx < 400) {
+      ctx.fillStyle = c.warna;
+      ctx.beginPath(); ctx.roundRect(tx, 66, c.tipe === "truk" ? 36 : 24, 14, 3); ctx.fill();
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(tx + 4, 68, 7, 10);
+    }
+  }
+
+  // Kendaraan pemain tampak dari atas (jalur bawah)
+  const isBalap = garasi.kendaraan === "balap";
+  const vx = 120, vy = 101;
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath(); ctx.roundRect(vx + 2, vy + 3, isBalap ? 52 : 76, 21, 5); ctx.fill();
+  ctx.fillStyle = catObj.hex;
+  ctx.beginPath(); ctx.roundRect(vx, vy, isBalap ? 52 : 76, 20, 5); ctx.fill();
+  if (isBalap) {
+    ctx.fillStyle = "#fff"; ctx.fillRect(vx + 4, vy + 8, 44, 3);
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(vx + 18, vy + 3, 18, 14);
+    ctx.fillStyle = garasi.spoiler === "carbon" ? "#0f172a" : catObj.gelap;
+    ctx.fillRect(vx - 2, vy + 2, 5, 16);
+  } else {
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(vx + 16, vy + 3, 30, 14); // AC atap bus
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(vx + 64, vy + 2, 8, 16); // kaca depan
+  }
+
+  // HUD Drone pill
+  ctx.fillStyle = "rgba(15,23,42,0.82)";
+  ctx.beginPath(); ctx.roundRect(8, 8, 146, 18, 6); ctx.fill();
+  ctx.fillStyle = "#4ade80"; ctx.font = "bold 8.5px sans-serif";
+  ctx.fillText(`🚁 DRONE CAM • ${petaAktif.pulau.toUpperCase()}`, 14, 20);
+}
+
 function gambar() {
+  if (modeKamera === "supir") {
+    gambarKameraSupir();
+    return;
+  }
+  if (modeKamera === "kabin") {
+    gambarKameraKabin();
+    return;
+  }
+  if (modeKamera === "drone") {
+    gambarKameraDrone();
+    return;
+  }
+  const zoomPintu = modeKamera === "pintu";
+  if (zoomPintu) {
+    ctx.save();
+    ctx.translate(180, 90);
+    ctx.scale(1.65, 1.65);
+    ctx.translate(-118, -118);
+  }
   const scroll = jarak * PX_PER_METER;
   const absV = Math.abs(v);
   const speedRatio = Math.min(1, absV / 22);
@@ -1837,6 +2123,21 @@ function gambar() {
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("AUTOPILOT", 47, statusJalan ? 39 : 19);
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  }
+
+  if (zoomPintu) {
+    if (pintuTerbuka || kenekAnimTimer > 0) {
+      ctx.fillStyle = "#0284c7"; ctx.fillRect(114, 112, 8, 14);
+      ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(118, 108, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#facc15"; ctx.fillRect(114, 103, 8, 2.5);
+      ctx.fillStyle = "rgba(254,240,138,0.96)";
+      ctx.beginPath(); ctx.roundRect(78, 86, 86, 14, 5); ctx.fill();
+      ctx.fillStyle = "#422006"; ctx.font = "bold 6.5px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(kenekTeks || "Silakan naik, ongkosnya ya!", 121, 93);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    }
+    ctx.restore();
   }
 
   if (toastTimer > 0 && toastTeks) {
@@ -2529,6 +2830,14 @@ if (bkMulaiBtn) {
 document.getElementById("bengkelBtn").onclick = bukaBengkel;
 const stageBengkelBtn = document.getElementById("stageBengkelBtn");
 if (stageBengkelBtn) stageBengkelBtn.onclick = bukaBengkel;
+if (btnCam) {
+  btnCam.onclick = () => {
+    const idx = KAMERA_MODES.indexOf(modeKamera);
+    modeKamera = KAMERA_MODES[(idx + 1) % KAMERA_MODES.length];
+    toastTeks = `🎥 KAMERA: ${KAMERA_LABEL[modeKamera]}`;
+    toastTimer = 1.6;
+  };
+}
 document.getElementById("bkClose").onclick = () => {
   bengkelEl.hidden = true;
   terapkanKendaraanDanModif();
