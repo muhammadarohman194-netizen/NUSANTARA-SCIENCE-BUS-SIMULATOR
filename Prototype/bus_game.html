@@ -101,9 +101,19 @@ const btnRem = document.getElementById("rem");
 
 // Rute lengkap 2000 m dengan 1 checkpoint kuis sesuai situasi jalan
 const FINISH = 2000;
+// pilih soal tanjakan acak, tidak sama dengan permainan sebelumnya
+function pilihKuis() {
+  const semua = ["PHY007", "PHY008", "PHY009", "PHY010"];
+  let lalu = null;
+  try { lalu = localStorage.getItem("kuisLalu"); } catch (e) {}
+  const sisa = semua.filter(i => i !== lalu);
+  const pilih = sisa[Math.floor(Math.random() * sisa.length)];
+  try { localStorage.setItem("kuisLalu", pilih); } catch (e) {}
+  return pilih;
+}
 const CHECKPOINTS = [
   // { jarak: 250, id: "PHY004", label: "Jalan Berlubang", done: false },
-  { jarak: 580, id: "PHY006", label: "Tanjakan 6%", done: false },
+  { jarak: 580, id: pilihKuis(), label: "Tanjakan 6%", done: false },
   // { jarak: 950, id: "PHY001", label: "Turunan Curam", done: false },
   // { jarak: 1280, id: "PHY002", label: "Jalan Basah", done: false },
   // { jarak: 1580, id: "PHY005", label: "Tikungan Kiri", done: false },

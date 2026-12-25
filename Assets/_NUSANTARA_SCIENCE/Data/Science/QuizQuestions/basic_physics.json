@@ -170,6 +170,118 @@
       "correctOptionId": "C",
       "explanation": "Rasio gigi rendah lebih besar sehingga torsi di roda dan gaya dorong bertambah, dengan kecepatan yang lebih rendah.",
       "offlineAvailable": true
+    },
+    {
+      "id": "PHY007",
+      "topic": "Gravity",
+      "difficulty": 1,
+      "scenario": "Bus menanjak di Nagreg",
+      "question": "Mengapa bus terasa lebih berat saat menanjak?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Massa bus bertambah di tanjakan"
+        },
+        {
+          "id": "B",
+          "text": "Sebagian gaya gravitasi menarik bus ke bawah lereng"
+        },
+        {
+          "id": "C",
+          "text": "Udara di tanjakan menahan seluruh bus"
+        },
+        {
+          "id": "D",
+          "text": "Roda bus mengecil saat menanjak"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Massa bus tetap. Di lereng, sebagian gaya gravitasi bekerja sejajar jalan dan melawan arah gerak naik.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY008",
+      "topic": "Energy",
+      "difficulty": 1,
+      "scenario": "Bus menanjak di Nagreg",
+      "question": "Saat bus naik ke tempat yang lebih tinggi, energi apa yang bertambah?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Energi potensial gravitasi"
+        },
+        {
+          "id": "B",
+          "text": "Energi bunyi klakson"
+        },
+        {
+          "id": "C",
+          "text": "Energi cahaya lampu bus"
+        },
+        {
+          "id": "D",
+          "text": "Energi pegas pada kursi"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Energi potensial gravitasi = massa x gravitasi x ketinggian. Makin tinggi bus, makin besar energinya.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY009",
+      "topic": "Power",
+      "difficulty": 1,
+      "scenario": "Bus menanjak di Nagreg",
+      "question": "Dengan tenaga mesin yang sama, apa akibatnya jika tanjakan makin curam?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kecepatan maksimum bus naik"
+        },
+        {
+          "id": "B",
+          "text": "Kecepatan bus tidak terpengaruh"
+        },
+        {
+          "id": "C",
+          "text": "Kecepatan yang bisa dicapai berkurang"
+        },
+        {
+          "id": "D",
+          "text": "Bahan bakar tidak terpakai"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Daya = gaya x kecepatan. Tanjakan curam butuh gaya lebih besar, jadi dengan daya sama kecepatannya lebih rendah.",
+      "offlineAvailable": true
+    },
+    {
+      "id": "PHY010",
+      "topic": "Friction",
+      "difficulty": 1,
+      "scenario": "Bus menanjak di Nagreg",
+      "question": "Gaya apa yang membuat roda penggerak bisa mendorong bus naik tanpa selip?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Gaya magnet jalan"
+        },
+        {
+          "id": "B",
+          "text": "Gaya gesek antara ban dan jalan"
+        },
+        {
+          "id": "C",
+          "text": "Gaya angkat udara"
+        },
+        {
+          "id": "D",
+          "text": "Gaya pegas klakson"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Ban mendorong jalan ke belakang, dan gaya gesek dari jalan mendorong bus ke depan.",
+      "offlineAvailable": true
     }
   ]
 }
