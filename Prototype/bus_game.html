@@ -155,6 +155,10 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
 #bengkel .bk-stat small{font-size:10.5px;color:#94a3b8}
 #bengkel .lv-bar{height:5px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:4px;border:1px solid #334155}
 #bengkel .lv-fill{height:100%;background:linear-gradient(90deg,#22c55e,#facc15);border-radius:99px;transition:width .2s}
+
+#kontrol #pintuBtn{flex:0.78;min-width:52px;background:#334155;color:#e2e8f0;font-size:11px;line-height:1.15;padding:6px 4px;border:2px solid #475569;box-shadow:0 3px 0 #1e293b}
+#kontrol #pintuBtn.siap{background:#d97706;border-color:#fde047;color:#fff;box-shadow:0 0 12px rgba(250,204,21,.65),0 3px 0 #92400e}
+#kontrol #pintuBtn.buka{background:#16a34a;border-color:#86efac;color:#fff;box-shadow:0 3px 0 #14532d}
 </style><link rel="manifest" href="../manifest.json">
 </head><body>
 <div id="menu"><div class="isi">
@@ -240,7 +244,7 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
   </div>
   <div class="side">
     <canvas id="dash" width="360" height="148"></canvas>
-    <div id="kontrol"><button id="autoBtn" type="button">AUTO</button><button id="mundur" type="button" aria-label="Tuas Maju Mundur"><div class="dr-row"><span id="tagD" class="on-d">D</span><span id="tagR">R</span></div><div class="dr-sub" id="drSub">MAJU</div></button><button id="rem" type="button"><span class="pedal-icon">REM</span></button><button id="gas" type="button"><span class="pedal-icon">GAS</span></button></div>
+    <div id="kontrol"><button id="autoBtn" type="button">AUTO</button><button id="pintuBtn" type="button">🚪<br>PINTU</button><button id="mundur" type="button" aria-label="Tuas Maju Mundur"><div class="dr-row"><span id="tagD" class="on-d">D</span><span id="tagR">R</span></div><div class="dr-sub" id="drSub">MAJU</div></button><button id="rem" type="button"><span class="pedal-icon">REM</span></button><button id="gas" type="button"><span class="pedal-icon">GAS</span></button></div>
     <div class="vol-bar"><label for="volSlider">Suara</label><input id="volSlider" type="range" min="0" max="200" step="5" value="140"><span id="volText">140%</span></div>
   </div>
   <div id="panel"></div>
@@ -534,6 +538,9 @@ let reaksiTimer = 0, reaksiTeks = "", reaksiCooldown = 0;
 let supirTimer = 0, supirTeks = "", supirPendingTimer = 0, supirPendingTeks = "";
 let suaraId = null;
 let waktu = 0, jedaState = null, autopilot = false;
+let pintuTerbuka = false, pintuAnim = 0, autoHalteTimer = 0, autoHalteTarget = null;
+let haltePopupAktif = null;
+const btnPintu = document.getElementById("pintuBtn");
 
 // --- Sistem Suara Web Audio API ---
 let ac = null, noiseBuf = null, suaraAktif = true;
@@ -737,6 +744,72 @@ function bunyiStartMesin() {
   igG.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
   ig.connect(f); f.connect(igG); igG.connect(masterGain);
   ig.start(now + 0.36); ig.stop(now + 1.0);
+}
+
+function bunyiPintu() {
+  if (!ac || ac.state !== "running") return;
+  try {
+    const dur = 0.28;
+    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const filt = ac.createBiquadFilter(); filt.type = "bandpass"; filt.frequency.value = pintuTerbuka ? 1100 : 850; filt.Q.value = 1.2;
+    const g = ac.createGain(); g.gain.value = 0.08 * (volLevel / 100);
+    src.connect(filt); filt.connect(g); g.connect(ac.destination);
+    src.start();
+  } catch (e) {}
+}
+
+function setPintu(buka) {
+  if (pintuTerbuka === buka) return;
+  pintuTerbuka = buka;
+  if (btnPintu) {
+    btnPintu.classList.toggle("buka", pintuTerbuka);
+    btnPintu.innerHTML = pintuTerbuka ? "🚪<br>TUTUP" : "🚪<br>PINTU";
+  }
+  bunyiPintu();
+}
+
+function tampilPopupHalteTerlewat(h) {
+  if (jedaKuis || selesaiMain || haltePopupAktif === h) return;
+  haltePopupAktif = h;
+  const idx = HALTES.indexOf(h);
+  const nama = NAMA_HALTE[idx] || "Halte";
+  panel.replaceChildren();
+  el("h3", `Halte ${nama} terlewat!`);
+  el("p", "Kamu kebablasan di depan halte. Mau mundur pelan untuk menjemput penumpang atau lanjut ke tujuan?");
+  const bMundur = el("button", "◀ Mundur ke Halte", () => {
+    setModeMundur(true, true);
+    h.lewat = false;
+    haltePopupAktif = null;
+    panel.replaceChildren();
+    toastTeks = "Mundur pelan lalu buka PINTU di halte!";
+    toastTimer = 2.6;
+  });
+  bMundur.style.background = "#d97706";
+  bMundur.style.fontWeight = "800";
+  el("button", "Lanjut ▶", () => {
+    h.lewat = true;
+    h.dilewati = true;
+    haltePopupAktif = null;
+    panel.replaceChildren();
+    toastTeks = `Melewati ${nama}, lanjut perjalanan.`;
+    toastTimer = 1.8;
+  });
+}
+
+if (btnPintu) {
+  btnPintu.onclick = () => {
+    initAudio();
+    if (!mesinNyala || selesaiMain || jedaKuis) return;
+    if (!pintuTerbuka && Math.abs(v) > 2.2) {
+      toastTeks = "Pelankan dulu sebelum buka pintu!";
+      toastTimer = 1.6;
+      return;
+    }
+    setPintu(!pintuTerbuka);
+  };
 }
 
 function bunyiDingPenumpang() {
@@ -1032,23 +1105,46 @@ function updateNpc(dt) {
     }
   }
 
-  // Penumpang halte naik otomatis ketika bus melewati halte
+  // Animasi pintu bus/mobil halus
+  pintuAnim += ((pintuTerbuka ? 1 : 0) - pintuAnim) * Math.min(1, dt * 8);
+  // Auto-tutup pintu kalau kendaraan ngebut
+  if (pintuTerbuka && Math.abs(v) > 4.2 && !autopilot) {
+    setPintu(false);
+    toastTeks = "Pintu otomatis ditutup!";
+    toastTimer = 1.2;
+  }
+
+  let dekatHalte = false;
   for (const h of HALTES) {
     if (h.naik) continue;
     const selisih = h.jarak - jarak;
-    // penumpang hanya naik kalau bus pelan di dekat halte
-    if (selisih >= -8 && selisih <= 12 && Math.abs(v) < BATAS_HALTE) {
-      h.naik = true;
-      penumpang += h.jumlah;
-      halteSinggah++;
-      bunyiDingPenumpang();
-      picuReaksi(`Pak, ikut naik (+${h.jumlah})!`, "Silakan, pegangan ya!", 2.1, 2.5);
-    } else if (selisih < -8 && !h.lewat) {
+    // Area halte akurat tepat di depan bangunan halte (-4m s/d +4.5m)
+    if (selisih >= -4 && selisih <= 4.5) {
+      if (haltePopupAktif === h) {
+        haltePopupAktif = null;
+        if (!jedaKuis && !selesaiMain) panel.replaceChildren();
+      }
+      if (Math.abs(v) < BATAS_HALTE) {
+        dekatHalte = true;
+        if (pintuTerbuka) {
+          h.naik = true;
+          penumpang += h.jumlah;
+          halteSinggah++;
+          bunyiDingPenumpang();
+          picuReaksi(`Pak, ikut naik (+${h.jumlah})!`, "Silakan, pegangan ya!", 2.1, 2.5);
+        } else if (!autopilot && toastTimer <= 0.2) {
+          toastTeks = "🚪 Tekan PINTU untuk naikkan penumpang!";
+          toastTimer = 1.0;
+        }
+      }
+    } else if (selisih < -4.5 && !h.lewat && !h.dilewati) {
       h.lewat = true;
-      toastTeks = "Halte terlewat! Mundur pelan untuk menjemput";
-      toastTimer = 2;
+      if (!autopilot) {
+        tampilPopupHalteTerlewat(h);
+      }
     }
   }
+  if (btnPintu) btnPintu.classList.toggle("siap", dekatHalte && !pintuTerbuka);
 
   // rem diinjak saat ngebut mengurangi kenyamanan
   if (rem && !remSebelum && !autopilot && v > BATAS_REM) {
@@ -1236,8 +1332,18 @@ function gambarBadanBus(bounce) {
   ctx.fillStyle = "#c62828"; ctx.fillRect(38, y + 27, 106, 4);
   ctx.fillStyle = "#fff"; ctx.fillRect(38, y + 31, 106, 2);
   // pintu, tulisan, spion
+  // Pintu bus geser (bisa terbuka saat tekan PINTU!)
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(112.5, y + 24.5, 10, 18);
+  const geserP = Math.round(pintuAnim * 8.5);
+  ctx.fillStyle = catObj.gelap;
+  ctx.fillRect(112.5 - geserP, y + 24.5, 10, 18);
   ctx.strokeStyle = "#7a5200"; ctx.lineWidth = 1;
-  ctx.strokeRect(112.5, y + 24.5, 10, 18);
+  ctx.strokeRect(112.5 - geserP, y + 24.5, 10, 18);
+  if (pintuAnim > 0.25) {
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(113, y + 25.5, 9, 2);
+  }
   ctx.fillStyle = "#3b2a00"; ctx.font = "bold 6.5px sans-serif";
   ctx.fillText("NUSANTARA", 66, y + 40);
   ctx.fillStyle = "#222"; ctx.fillRect(144, y + 8, 4, 1.5); ctx.fillRect(147, y + 8, 2.5, 8);
@@ -1938,16 +2044,42 @@ function loop(t) {
         const sisa = Math.max(0, FINISH - jarak);
         targetV = Math.max(20 / 3.6, (sisa / 80) * (72 / 3.6));
       }
-      // autopilot melambat menjelang halte
+      // autopilot mendekati halte secara presisi, berhenti tepat di halte, buka pintu, lalu lanjut
+      let sedangTungguHalte = false;
       for (const h of HALTES) {
+        if (h.naik || h.dilewati) continue;
         const sisaHalte = h.jarak - jarak;
-        if (!h.naik && !h.lewat && sisaHalte > -8 && sisaHalte < 60)
-          targetV = Math.min(targetV, sisaHalte < 16 ? 2 : sisaHalte / 60 * (60 / 3.6));
+        if (sisaHalte <= 2.8 && sisaHalte >= -2.5) {
+          sedangTungguHalte = true;
+          targetV = 0;
+          if (Math.abs(v) < 0.8) {
+            if (!pintuTerbuka) {
+              setPintu(true);
+              autoHalteTimer = 1.1;
+              autoHalteTarget = h;
+            }
+          }
+        } else if (sisaHalte > 2.8 && sisaHalte < 28) {
+          targetV = Math.min(targetV, Math.max(2.2, (sisaHalte / 28) * (54 / 3.6)));
+        }
       }
-      if (v < -0.2) { gas = false; rem = true; mundur = false; }
-      else if (v < targetV - 0.6) { gas = true; rem = false; mundur = false; }
-      else if (v > targetV + 1.8) { gas = false; rem = true; mundur = false; }
-      else { gas = false; rem = false; mundur = false; }
+      if (autoHalteTimer > 0) {
+        sedangTungguHalte = true;
+        autoHalteTimer = Math.max(0, autoHalteTimer - dt);
+        if (autoHalteTimer === 0) {
+          setPintu(false);
+          autoHalteTarget = null;
+        }
+      }
+      if (sedangTungguHalte) {
+        gas = false; rem = true; mundur = false;
+      } else {
+        if (pintuTerbuka) setPintu(false);
+        if (v < -0.2) { gas = false; rem = true; mundur = false; }
+        else if (v < targetV - 0.6) { gas = true; rem = false; mundur = false; }
+        else if (v > targetV + 1.8) { gas = false; rem = true; mundur = false; }
+        else { gas = false; rem = false; mundur = false; }
+      }
     }
 
     perbaruiTransmisi(dt);
