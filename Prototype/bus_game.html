@@ -832,6 +832,56 @@ function gambarRoda(cx, cy, sudut) {
   ctx.restore();
 }
 
+// Badan bus antarkota: depan di kanan
+function gambarBadanBus(bounce) {
+  const y = 93 + bounce;
+  const kotak = (x, yy, w, h, r, warna) => {
+    ctx.fillStyle = warna; ctx.beginPath(); ctx.roundRect(x, yy, w, h, r); ctx.fill();
+  };
+  // bayangan di aspal
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.beginPath(); ctx.ellipse(91, 146, 56, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+  // AC atap dan badan
+  kotak(62, y - 4, 42, 6, 2, "#d8dde4");
+  const cat = ctx.createLinearGradient(0, y, 0, y + 45);
+  cat.addColorStop(0, "#ffd23f"); cat.addColorStop(0.55, "#f5b301"); cat.addColorStop(1, "#b97d00");
+  kotak(38, y, 106, 44, [5, 12, 4, 3], cat);
+  // pita kaca dan kaca depan
+  kotak(42, y + 5, 80, 17, 3, "#17222e");
+  kotak(125, y + 4, 17, 25, [2, 9, 2, 2], "#17222e");
+  for (let i = 0; i < 4; i++) {
+    const x = 44 + i * 19.5;
+    kotak(x, y + 7, 17, 13, 2, "#a9d8f0");
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    ctx.beginPath(); ctx.moveTo(x + 3, y + 7); ctx.lineTo(x + 8, y + 7); ctx.lineTo(x + 2, y + 19); ctx.lineTo(x, y + 19); ctx.fill();
+    if (i < Math.min(4, Math.ceil(penumpang / 2))) {
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath(); ctx.arc(x + 9, y + 14, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(x + 5, y + 17, 8, 3);
+    }
+  }
+  kotak(127, y + 6, 13, 21, [2, 7, 2, 2], "#bfe3f5");
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath(); ctx.arc(132, y + 17, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(128, y + 20, 8, 7);
+  // garis cat merah putih
+  ctx.fillStyle = "#c62828"; ctx.fillRect(38, y + 27, 106, 4);
+  ctx.fillStyle = "#fff"; ctx.fillRect(38, y + 31, 106, 2);
+  // pintu, tulisan, spion
+  ctx.strokeStyle = "#7a5200"; ctx.lineWidth = 1;
+  ctx.strokeRect(112.5, y + 24.5, 10, 18);
+  ctx.fillStyle = "#3b2a00"; ctx.font = "bold 6.5px sans-serif";
+  ctx.fillText("NUSANTARA", 66, y + 40);
+  ctx.fillStyle = "#222"; ctx.fillRect(144, y + 8, 4, 1.5); ctx.fillRect(147, y + 8, 2.5, 8);
+  // lampu depan dan lampu rem (menyala terang saat REM)
+  kotak(139, y + 35, 5, 5, 1.5, "#fff6b0");
+  kotak(38, y + 33, 3.5, 8, 1, rem ? "#ff3b30" : "#8e1c16");
+  // bemper dan rumah roda
+  ctx.fillStyle = "#2b2f36"; ctx.fillRect(38, y + 43, 107, 3);
+  ctx.fillStyle = "#1b1e23";
+  for (const x of [58, 112, 130]) { ctx.beginPath(); ctx.arc(x, 138 + bounce * 0.3, 10, Math.PI, 0); ctx.fill(); }
+}
+
 function gambarNpcHalte(h, x) {
   // Atap & tiang halte
   ctx.fillStyle = "#475569";
@@ -970,7 +1020,10 @@ function gambar() {
   const basah = isBasah();
 
   // Langit berubah sedikit mendung saat segmen jalan basah/hujan
-  ctx.fillStyle = basah ? "#6b85a0" : "#8ecdf5";
+  const langit = ctx.createLinearGradient(0, 0, 0, 125);
+  langit.addColorStop(0, basah ? "#54697f" : "#4fa3e3");
+  langit.addColorStop(1, basah ? "#8ea2b8" : "#cdeeff");
+  ctx.fillStyle = langit;
   ctx.fillRect(0, 0, 360, 180);
 
   // Awan paralaks
@@ -1071,19 +1124,7 @@ function gambar() {
   // Bodi bus (goyang lebih terasa saat jalan berlubang!)
   const extraBump = isBerlubang() && absV > 2 ? Math.sin(jarak * 3.8) * 2.2 : 0;
   const bounce = jalan && absV > 0.5 ? Math.sin(jarak * 1.8) * speedRatio * 1.1 + extraBump : 0;
-  ctx.fillStyle = "#f5b301"; ctx.fillRect(40, 95 + bounce, 100, 42);
-  ctx.fillStyle = "#cfefff";
-  for (let i = 0; i < 4; i++) {
-    ctx.fillRect(47 + i * 23, 101 + bounce, 18, 14);
-    // Tampilkan siluet penumpang di dalam jendela sesuai jumlah penumpang
-    if (i < Math.min(4, Math.ceil(penumpang / 2))) {
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath(); ctx.arc(56 + i * 23, 109 + bounce, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillRect(52 + i * 23, 112 + bounce, 8, 3);
-      ctx.fillStyle = "#cfefff";
-    }
-  }
-  ctx.fillStyle = "#c78b00"; ctx.fillRect(40, 122 + bounce, 100, 4);
+  gambarBadanBus(bounce);
 
   // Balon dialog penumpang (putih, bagian belakang-tengah bus)
   if (reaksiTimer > 0 && reaksiTeks) {
