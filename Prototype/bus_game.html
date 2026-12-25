@@ -107,25 +107,78 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
 #menu #mulaiBtn{background:#27ae60;font-size:20px;padding:16px}
 #menu ul{text-align:left;font-size:14px;line-height:1.5;color:#cbd5e1;padding-left:18px}
 #menu .vol-bar{margin-top:10px}
+
+#menu .sel-row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:#e2e8f0}
+#menu select{font-size:14px;padding:7px 9px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;max-width:210px}
+#menu .coin-pill{display:inline-flex;align-items:center;gap:5px;background:#422006;border:1px solid #f59e0b;color:#fde047;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px;margin:0 0 10px}
+#menu .row-btns{display:flex;gap:8px;margin-bottom:8px}
+#menu .row-btns button{flex:1;margin:0}
+#menu #bengkelBtn{background:#d97706}
+#menu .veh-tabs{display:flex;gap:8px;margin:0 0 12px}
+#menu .veh-tabs button{flex:1;margin:0;padding:10px 8px;font-size:14px;border:2px solid transparent;background:#1e293b}
+#menu .veh-tabs button.aktif{border-color:#22c55e;background:#14532d;color:#dcfce7}
+#bengkel{position:fixed;inset:0;z-index:25;background:rgba(15,23,42,.96);display:flex;flex-direction:column;padding:14px;overflow-y:auto}
+#bengkel[hidden]{display:none}
+#bengkel .bk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;width:100%;margin:0 auto 10px}
+#bengkel .bk-head h2{margin:0;font-size:19px;color:#fde047}
+#bengkel .bk-close{width:auto;margin:0;padding:8px 14px;background:#334155;font-size:14px;font-weight:700}
+#bengkel .bk-body{max-width:520px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding-bottom:24px}
+#bengkel .bk-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px 12px}
+#bengkel .bk-card h3{margin:0 0 8px;font-size:14px;color:#93c5fd}
+#bengkel .bk-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #334155}
+#bengkel .bk-item:first-of-type{border-top:0;padding-top:0}
+#bengkel .bk-info{font-size:13px;line-height:1.3}
+#bengkel .bk-info small{display:block;color:#94a3b8;font-size:11.5px}
+#bengkel .bk-buy{width:auto;margin:0;padding:7px 11px;font-size:12.5px;font-weight:800;background:#16a34a;color:#fff;white-space:nowrap}
+#bengkel .bk-buy:disabled{background:#475569;color:#cbd5e1;opacity:.85}
+#bengkel .swatches{display:flex;gap:8px;flex-wrap:wrap}
+#bengkel .sw{width:auto;margin:0;padding:7px 10px;font-size:12px;font-weight:700;background:#0f172a;border:2px solid #334155;color:#e2e8f0;display:inline-flex;align-items:center;gap:6px}
+#bengkel .sw.aktif{border-color:#facc15;background:#1e293b}
+#bengkel .dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:inline-block}
 </style><link rel="manifest" href="../manifest.json">
 </head><body>
 <div id="menu"><div class="isi">
-  <h1>🚌 Bus Sains Nusantara</h1>
-  <p>Rute Bandung – Garut</p>
+  <h1 id="menuJudul">🚌 Bus Sains Nusantara</h1>
+  <p id="menuRute">Rute Bandung – Garut</p>
+  <div class="coin-pill">🪙 <span id="menuKoin">500</span> Koin</div>
   <p id="rekor"></p>
-  <p><label for="kelas">Pilih kelas: </label><select id="kelas" style="font-size:16px;padding:8px"><option value="1">Kelas 1 SD</option><option value="2">Kelas 2 SD</option><option value="3">Kelas 3 SD</option><option value="4">Kelas 4 SD</option><option value="5">Kelas 5 SD</option><option value="6">Kelas 6 SD</option></select></p>
+  <div class="veh-tabs">
+    <button id="vehBus" type="button" class="aktif">🚌 Bus Nusantara</button>
+    <button id="vehBalap" type="button">🏎️ Mobil Balap GT</button>
+  </div>
+  <div class="sel-row">
+    <label for="petaSelect">Peta:</label>
+    <select id="petaSelect"></select>
+  </div>
+  <div class="sel-row">
+    <label for="kelas">Kelas:</label>
+    <select id="kelas"><option value="1">Kelas 1 SD</option><option value="2">Kelas 2 SD</option><option value="3">Kelas 3 SD</option><option value="4">Kelas 4 SD</option><option value="5">Kelas 5 SD</option><option value="6">Kelas 6 SD</option></select>
+  </div>
   <button id="mulaiBtn" type="button">MULAI</button>
-  <button id="caraBtn" type="button">Cara main</button>
+  <div class="row-btns">
+    <button id="bengkelBtn" type="button">🔧 Bengkel</button>
+    <button id="caraBtn" type="button">Cara main</button>
+  </div>
   <ul id="caraIsi" hidden>
-    <li>Tahan <b>GAS</b> untuk jalan, <b>REM</b> untuk berhenti. Gigi pindah otomatis.</li>
+    <li>Pilih kendaraan (<b>Bus</b> atau <b>Mobil Balap</b>) dan <b>Peta Indonesia</b> sebelum mulai.</li>
+    <li>Tahan pedal <b>GAS</b> untuk jalan, <b>REM</b> untuk berhenti. Gigi pindah otomatis.</li>
     <li>Pelankan di bawah <b>15 km/jam</b> di halte supaya penumpang naik.</li>
     <li>Halte kebablasan? Geser tuas <b>D / R</b> ke <b>R</b> lalu injak pedal <b>GAS</b> pelan.</li>
-    <li>Lepas GAS dulu sebelum mengerem. REM di atas 50 km/jam mengurangi kenyamanan.</li>
-    <li>Di tanjakan Nagreg ada 1 kuis. Jawab benar untuk lanjut.</li>
-    <li><b>AUTO</b> membuat bus jalan sendiri.</li>
+    <li>Kumpulkan koin dari kuis & finish untuk modif mesin, gigi, rem, bobot, cat & spoiler di <b>Bengkel</b>!</li>
+    <li><b>AUTO</b> membuat kendaraan jalan sendiri.</li>
   </ul>
   <div class="vol-bar"><label for="menuVol">Suara</label><input id="menuVol" type="range" min="0" max="200" step="5"><span id="menuVolText"></span></div>
 </div></div>
+<div id="bengkel" hidden>
+  <div class="bk-head">
+    <h2>🔧 Bengkel Nusantara</h2>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="coin-pill" style="margin:0;background:#422006;border:1px solid #f59e0b;color:#fde047;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px">🪙 <span id="bkKoin">500</span></span>
+      <button id="bkClose" class="bk-close" type="button">Tutup</button>
+    </div>
+  </div>
+  <div class="bk-body" id="bkBody"></div>
+</div>
 <div id="app">
   <div class="stage">
     <canvas id="c" width="360" height="180"></canvas>
@@ -197,21 +250,189 @@ const TRAFFIC = [
   { jarak: 1680, v: -10, tipe: "mobil", warna: "#22c55e", hornTimer: 0 }
 ];
 
-const MASSA = 15000;
+// ===== PETA SELURUH INDONESIA =====
+const MAPS_INDONESIA = [
+  {
+    id: "jabar", pulau: "Jawa Barat", nama: "Bandung – Garut",
+    terminal: "Terminal Garut",
+    halte: ["Cileunyi", "Nagreg", "Kadungora", "Leles", "Tarogong"],
+    langit1: "#4fa3e3", langit2: "#cdeeff", gunung: "#5b86a8", bukit: "#62b56e", tanah: "#3f9b4f",
+    tema: "jawa", labelTanjakan: "Tanjakan Nagreg 6%"
+  },
+  {
+    id: "sumatra", pulau: "Sumatra Utara", nama: "Medan – Danau Toba",
+    terminal: "Terminal Parapat",
+    halte: ["Tebing Tinggi", "P. Siantar", "Dolok Marlawan", "Tiga Balata", "Ajibata"],
+    langit1: "#3b82c4", langit2: "#bfe8ff", gunung: "#4f6d82", bukit: "#4c9a5e", tanah: "#367d47",
+    tema: "sumatra", labelTanjakan: "Tanjakan Siantar 6%"
+  },
+  {
+    id: "bali", pulau: "Bali", nama: "Denpasar – Kintamani",
+    terminal: "Terminal Kintamani",
+    halte: ["Sanur", "Gianyar", "Ubud", "Tegallalang", "Payangan"],
+    langit1: "#2596e8", langit2: "#d8f4ff", gunung: "#6b7fa3", bukit: "#5ec269", tanah: "#46a84f",
+    tema: "bali", labelTanjakan: "Tanjakan Kintamani 6%"
+  },
+  {
+    id: "kalimantan", pulau: "Kalimantan Timur", nama: "Balikpapan – Samarinda",
+    terminal: "Terminal Samarinda",
+    halte: ["Samboja", "Bukit Soeharto", "Loa Janan", "Palaran", "Mahakam"],
+    langit1: "#4588a8", langit2: "#d0e9e2", gunung: "#3f695b", bukit: "#2d7a46", tanah: "#215c36",
+    tema: "kalimantan", labelTanjakan: "Bukit Soeharto 6%"
+  },
+  {
+    id: "sulawesi", pulau: "Sulawesi Selatan", nama: "Makassar – Tana Toraja",
+    terminal: "Terminal Rantepao",
+    halte: ["Maros", "Barru", "Parepare", "Enrekang", "Makale"],
+    langit1: "#3b8ed6", langit2: "#cfeaff", gunung: "#6c7a89", bukit: "#56a363", tanah: "#3c8549",
+    tema: "sulawesi", labelTanjakan: "Tanjakan Enrekang 6%"
+  },
+  {
+    id: "papua", pulau: "Papua", nama: "Jayapura – Sentani",
+    terminal: "Terminal Sentani",
+    halte: ["Abepura", "Kotaraja", "Waena", "Haway", "Doyo Baru"],
+    langit1: "#1f9be0", langit2: "#c9f1ff", gunung: "#2e6d80", bukit: "#2d9c66", tanah: "#257d50",
+    tema: "papua", labelTanjakan: "Tanjakan Waena 6%"
+  }
+];
+
+// ===== KENDARAAN & BENGKEL MODIFIKASI =====
+const KENDARAAN_DEF = {
+  bus: {
+    nama: "Bus Nusantara", ikon: "🚌",
+    massa: 15000, torsi: 950, aero: 0.5 * 1.225 * 0.6 * 8,
+    gigiRasio: [0, 6.0, 3.8, 2.55, 1.8, 1.32, 1.0],
+    gigiRev: 5.4, finalDrive: 4.3, rRoda: 0.5,
+    rpmIdle: 700, rpmRedline: 2500, vmax: 100 / 3.6, vrev: 20 / 3.6,
+    rpmMaxDial: 3000, rpmStepDial: 1000, kmhMaxDial: 120, kmhStepDial: 20
+  },
+  balap: {
+    nama: "Mobil Balap GT", ikon: "🏎️",
+    massa: 1350, torsi: 560, aero: 0.5 * 1.225 * 0.32 * 2.1,
+    gigiRasio: [0, 3.6, 2.35, 1.65, 1.25, 1.0, 0.82],
+    gigiRev: 3.3, finalDrive: 3.85, rRoda: 0.34,
+    rpmIdle: 1100, rpmRedline: 7500, vmax: 260 / 3.6, vrev: 38 / 3.6,
+    rpmMaxDial: 8000, rpmStepDial: 2000, kmhMaxDial: 280, kmhStepDial: 40
+  }
+};
+
+const CAT_LIST = [
+  { id: "kuning", nama: "Kuning", hex: "#f5b301", gelap: "#b97d00", terang: "#ffd23f", harga: 0 },
+  { id: "merah", nama: "Merah GT", hex: "#dc2626", gelap: "#7f1d1d", terang: "#f87171", harga: 150 },
+  { id: "biru", nama: "Biru Balap", hex: "#2563eb", gelap: "#1e3a8a", terang: "#60a5fa", harga: 150 },
+  { id: "hijau", nama: "Hijau Zamrud", hex: "#16a34a", gelap: "#14532d", terang: "#4ade80", harga: 150 },
+  { id: "putih", nama: "Putih", hex: "#e2e8f0", gelap: "#94a3b8", terang: "#ffffff", harga: 120 },
+  { id: "hitam", nama: "Hitam", hex: "#1e293b", gelap: "#020617", terang: "#475569", harga: 200 }
+];
+const VELG_LIST = [
+  { id: "silver", nama: "Silver", hex: "#b8c0cc", harga: 0 },
+  { id: "emas", nama: "Emas", hex: "#facc15", harga: 120 },
+  { id: "merah", nama: "Merah", hex: "#ef4444", harga: 140 },
+  { id: "hitam", nama: "Carbon", hex: "#334155", harga: 140 }
+];
+const LAMPU_LIST = [
+  { id: "kuning", nama: "Kuning", hex: "#fff6b0", harga: 0 },
+  { id: "putih", nama: "LED Putih", hex: "#f8fafc", harga: 100 },
+  { id: "biru", nama: "Xenon Biru", hex: "#7dd3fc", harga: 150 }
+];
+const SPOILER_LIST = [
+  { id: "standar", nama: "Standar", harga: 0 },
+  { id: "gt", nama: "GT Wing", harga: 180 },
+  { id: "carbon", nama: "Carbon", harga: 260 }
+];
+const MODIF_PERF = [
+  { key: "mesin", nama: "Mesin & Turbo", desc: "Menambah torsi & akselerasi", biaya: [200, 350, 550] },
+  { key: "gigi", nama: "Transmisi & Final Gear", desc: "Tarikan lebih responsif & top speed naik", biaya: [180, 320, 500] },
+  { key: "rem", nama: "Rem & Ban Racing", desc: "Pengereman lebih pakem di aspal basah", biaya: [150, 280, 450] },
+  { key: "bobot", nama: "Aero & Ringankan Bobot", desc: "Kurangi massa & hambatan angin", biaya: [200, 350, 550] }
+];
+
+function defaultGarasi() {
+  return {
+    koin: 500,
+    kendaraan: "bus",
+    petaId: "jabar",
+    perf: { mesin: 0, gigi: 0, rem: 0, bobot: 0 },
+    cat: "kuning",
+    velg: "silver",
+    lampu: "kuning",
+    spoiler: "standar",
+    ownedCat: ["kuning"],
+    ownedVelg: ["silver"],
+    ownedLampu: ["kuning"],
+    ownedSpoiler: ["standar"]
+  };
+}
+function muatGarasi() {
+  try {
+    const raw = JSON.parse(localStorage.getItem("bus_game_garasi") || "null");
+    if (!raw || typeof raw !== "object") return defaultGarasi();
+    const d = defaultGarasi();
+    return {
+      ...d, ...raw,
+      perf: { ...d.perf, ...(raw.perf || {}) },
+      ownedCat: Array.isArray(raw.ownedCat) ? raw.ownedCat : d.ownedCat,
+      ownedVelg: Array.isArray(raw.ownedVelg) ? raw.ownedVelg : d.ownedVelg,
+      ownedLampu: Array.isArray(raw.ownedLampu) ? raw.ownedLampu : d.ownedLampu,
+      ownedSpoiler: Array.isArray(raw.ownedSpoiler) ? raw.ownedSpoiler : d.ownedSpoiler
+    };
+  } catch (e) { return defaultGarasi(); }
+}
+function simpanGarasi() {
+  try { localStorage.setItem("bus_game_garasi", JSON.stringify(garasi)); } catch (e) {}
+}
+let garasi = muatGarasi();
+let petaAktif = MAPS_INDONESIA.find(p => p.id === garasi.petaId) || MAPS_INDONESIA[0];
+let vehAktif = KENDARAAN_DEF[garasi.kendaraan] || KENDARAAN_DEF.bus;
+
+let MASSA = 15000;
 const GRAV = 9.80665;
 const CR = 0.012;
-const AERO = 0.5 * 1.225 * 0.6 * 8;
+let AERO = 0.5 * 1.225 * 0.6 * 8;
 const PX_PER_METER = 18;
 
-const GIGI_RASIO = [0, 6.0, 3.8, 2.55, 1.8, 1.32, 1.0];
-const GIGI_REV = 5.4;
-const FINAL_DRIVE = 4.3;
-const R_RODA = 0.5;
+let GIGI_RASIO = [0, 6.0, 3.8, 2.55, 1.8, 1.32, 1.0];
+let GIGI_REV = 5.4;
+let FINAL_DRIVE = 4.3;
+let R_RODA = 0.5;
 const EFF = 0.88;
-const T_MAX = 950;
-const RPM_IDLE = 700, RPM_REDLINE = 2500;
-const V_MAX = 100 / 3.6;
-const V_REV_MAX = 20 / 3.6;
+let T_MAX = 950;
+let RPM_IDLE = 700, RPM_REDLINE = 2500;
+let V_MAX = 100 / 3.6;
+let V_REV_MAX = 20 / 3.6;
+let REM_MULT = 1.0;
+
+function terapkanKendaraanDanModif() {
+  vehAktif = KENDARAAN_DEF[garasi.kendaraan] || KENDARAAN_DEF.bus;
+  petaAktif = MAPS_INDONESIA.find(p => p.id === garasi.petaId) || MAPS_INDONESIA[0];
+  const mLv = garasi.perf.mesin || 0;
+  const gLv = garasi.perf.gigi || 0;
+  const rLv = garasi.perf.rem || 0;
+  const bLv = garasi.perf.bobot || 0;
+  MASSA = vehAktif.massa * (1 - bLv * 0.07);
+  T_MAX = vehAktif.torsi * (1 + mLv * 0.14);
+  AERO = vehAktif.aero * (1 - bLv * 0.09);
+  GIGI_RASIO = [...vehAktif.gigiRasio];
+  GIGI_REV = vehAktif.gigiRev;
+  FINAL_DRIVE = vehAktif.finalDrive * (1 + gLv * 0.04);
+  R_RODA = vehAktif.rRoda;
+  RPM_IDLE = vehAktif.rpmIdle;
+  RPM_REDLINE = vehAktif.rpmRedline;
+  V_MAX = vehAktif.vmax * (1 + gLv * 0.06 + mLv * 0.03);
+  V_REV_MAX = vehAktif.vrev;
+  REM_MULT = 1 + rLv * 0.16;
+  NAMA_HALTE = petaAktif.halte;
+  CHECKPOINTS[0].label = petaAktif.labelTanjakan;
+  const mj = document.getElementById("menuJudul");
+  const mr = document.getElementById("menuRute");
+  const mk = document.getElementById("menuKoin");
+  const bk = document.getElementById("bkKoin");
+  if (mj) mj.textContent = (garasi.kendaraan === "balap" ? "🏎️ Balap Sains Nusantara" : "🚌 Bus Sains Nusantara");
+  if (mr) mr.textContent = `${petaAktif.pulau}: ${petaAktif.nama}`;
+  if (mk) mk.textContent = String(garasi.koin);
+  if (bk) bk.textContent = String(garasi.koin);
+}
+
 
 // Kondisi jalan dinamis sesuai posisi
 const isBerlubang = () => jarak >= 190 && jarak < 360;
@@ -886,7 +1107,8 @@ function gambarRoda(cx, cy, sudut) {
   ctx.rotate(sudut);
   ctx.fillStyle = "#111";
   ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#b8c0cc";
+  const velgObj = VELG_LIST.find(v => v.id === garasi.velg) || VELG_LIST[0];
+  ctx.fillStyle = velgObj.hex;
   ctx.beginPath(); ctx.arc(0, 0, 4.4, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "#111";
   ctx.lineWidth = 1.6;
@@ -910,8 +1132,10 @@ function gambarBadanBus(bounce) {
   ctx.beginPath(); ctx.ellipse(91, 146, 56, 3.5, 0, 0, Math.PI * 2); ctx.fill();
   // AC atap dan badan
   kotak(62, y - 4, 42, 6, 2, "#d8dde4");
+  const catObj = CAT_LIST.find(c => c.id === garasi.cat) || CAT_LIST[0];
+  const lampuObj = LAMPU_LIST.find(l => l.id === garasi.lampu) || LAMPU_LIST[0];
   const cat = ctx.createLinearGradient(0, y, 0, y + 45);
-  cat.addColorStop(0, "#ffd23f"); cat.addColorStop(0.55, "#f5b301"); cat.addColorStop(1, "#b97d00");
+  cat.addColorStop(0, catObj.terang); cat.addColorStop(0.55, catObj.hex); cat.addColorStop(1, catObj.gelap);
   kotak(38, y, 106, 44, [5, 12, 4, 3], cat);
   // pita kaca dan kaca depan
   kotak(42, y + 5, 80, 17, 3, "#17222e");
@@ -941,12 +1165,86 @@ function gambarBadanBus(bounce) {
   ctx.fillText("NUSANTARA", 66, y + 40);
   ctx.fillStyle = "#222"; ctx.fillRect(144, y + 8, 4, 1.5); ctx.fillRect(147, y + 8, 2.5, 8);
   // lampu depan dan lampu rem (menyala terang saat REM)
-  kotak(139, y + 35, 5, 5, 1.5, "#fff6b0");
+  kotak(139, y + 35, 5, 5, 1.5, lampuObj.hex);
   kotak(38, y + 33, 3.5, 8, 1, rem ? "#ff3b30" : "#8e1c16");
   // bemper dan rumah roda
   ctx.fillStyle = "#2b2f36"; ctx.fillRect(38, y + 43, 107, 3);
   ctx.fillStyle = "#1b1e23";
   for (const x of [58, 112, 130]) { ctx.beginPath(); ctx.arc(x, 138 + bounce * 0.3, 10, Math.PI, 0); ctx.fill(); }
+  // Spoiler modif opsional di belakang bus
+  if (garasi.spoiler !== "standar") {
+    ctx.fillStyle = garasi.spoiler === "carbon" ? "#111827" : catObj.gelap;
+    ctx.fillRect(34, y - 5, 4, 10);
+    ctx.fillRect(28, y - 7, 14, 3);
+  }
+}
+
+// Badan mobil balap GT: rendah, aerodinamis, depan di kanan
+function gambarMobilBalap(bounce) {
+  const catObj = CAT_LIST.find(c => c.id === garasi.cat) || CAT_LIST[0];
+  const lampuObj = LAMPU_LIST.find(l => l.id === garasi.lampu) || LAMPU_LIST[0];
+  const y = 114 + bounce * 0.6;
+  // Bayangan di aspal
+  ctx.fillStyle = "rgba(0,0,0,0.34)";
+  ctx.beginPath(); ctx.ellipse(92, 146, 54, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+  // Spoiler belakang
+  const spColor = garasi.spoiler === "carbon" ? "#0f172a" : (garasi.spoiler === "gt" ? catObj.gelap : "#334155");
+  if (garasi.spoiler !== "standar") {
+    ctx.fillStyle = spColor;
+    ctx.fillRect(42, y - 10, 3, 13);
+    ctx.fillRect(34, y - 13, 18, 4);
+  } else {
+    ctx.fillStyle = catObj.gelap;
+    ctx.fillRect(38, y + 1, 10, 3);
+  }
+  // Bodi utama aerodinamis
+  const grad = ctx.createLinearGradient(0, y, 0, y + 24);
+  grad.addColorStop(0, catObj.terang);
+  grad.addColorStop(0.55, catObj.hex);
+  grad.addColorStop(1, catObj.gelap);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(38, y + 20);
+  ctx.lineTo(39, y + 6);
+  ctx.lineTo(62, y + 3);
+  ctx.lineTo(74, y - 8);
+  ctx.lineTo(106, y - 8);
+  ctx.lineTo(122, y + 4);
+  ctx.lineTo(145, y + 9);
+  ctx.lineTo(147, y + 20);
+  ctx.closePath();
+  ctx.fill();
+  // Garis balap
+  ctx.fillStyle = "rgba(255,255,255,0.65)";
+  ctx.fillRect(41, y + 10, 103, 2.5);
+  // Kaca kokpit
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath();
+  ctx.moveTo(67, y + 2);
+  ctx.lineTo(76, y - 6);
+  ctx.lineTo(104, y - 6);
+  ctx.lineTo(117, y + 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "rgba(186,230,253,0.45)";
+  ctx.beginPath();
+  ctx.moveTo(77, y - 5);
+  ctx.lineTo(91, y - 5);
+  ctx.lineTo(84, y + 2);
+  ctx.lineTo(70, y + 2);
+  ctx.closePath();
+  ctx.fill();
+  // Lampu depan & belakang
+  ctx.fillStyle = lampuObj.hex;
+  ctx.beginPath(); ctx.roundRect(140, y + 11, 7, 4.5, 1.5); ctx.fill();
+  ctx.fillStyle = rem ? "#ff3b30" : "#991b1b";
+  ctx.beginPath(); ctx.roundRect(37, y + 9, 4, 6, 1); ctx.fill();
+  // Diffuser bawah
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(38, y + 19, 109, 3);
+  // Rumah roda
+  ctx.fillStyle = "#0f172a";
+  for (const x of [60, 126]) { ctx.beginPath(); ctx.arc(x, 138 + bounce * 0.25, 10, Math.PI, 0); ctx.fill(); }
 }
 
 function gambarNpcHalte(h, x) {
@@ -1048,12 +1346,34 @@ function gambarPemandangan(scroll) {
       ctx.fillStyle = "#5f8f2a";
       for (let k = 0; k < lebar; k += 10) ctx.fillRect(x + k, 113, 2, 10);
       ctx.fillRect(x, 117, lebar, 1);
-    } else if (jenis === 1) { // rumah
-      ctx.fillStyle = "#f1e3c6"; ctx.fillRect(x + 30, 100, 46, 24);
-      ctx.fillStyle = "#b4492d";
-      ctx.beginPath(); ctx.moveTo(x + 22, 101); ctx.lineTo(x + 40, 83); ctx.lineTo(x + 66, 83); ctx.lineTo(x + 84, 101); ctx.fill();
-      ctx.fillStyle = "#6b4423"; ctx.fillRect(x + 48, 108, 10, 16);
-      ctx.fillStyle = "#38506b"; ctx.fillRect(x + 35, 107, 8, 8); ctx.fillRect(x + 63, 107, 8, 8);
+    } else if (jenis === 1) { // arsitektur khas daerah
+      const tema = petaAktif ? petaAktif.tema : "jawa";
+      if (tema === "bali") { // Gapura/Candi Bentar Bali
+        ctx.fillStyle = "#9ca3af"; ctx.fillRect(x + 28, 78, 14, 46); ctx.fillRect(x + 62, 78, 14, 46);
+        ctx.fillStyle = "#6b7280"; ctx.fillRect(x + 24, 72, 18, 6); ctx.fillRect(x + 62, 72, 18, 6);
+        ctx.fillRect(x + 30, 62, 10, 10); ctx.fillRect(x + 64, 62, 10, 10);
+      } else if (tema === "sulawesi") { // Rumah adat Tongkonan
+        ctx.fillStyle = "#7c2d12"; ctx.fillRect(x + 34, 102, 38, 22);
+        ctx.fillStyle = "#3f2a1d";
+        ctx.beginPath(); ctx.moveTo(x + 18, 94); ctx.quadraticCurveTo(x + 53, 108, x + 88, 94); ctx.lineTo(x + 76, 80); ctx.quadraticCurveTo(x + 53, 94, x + 30, 80); ctx.closePath(); ctx.fill();
+      } else if (tema === "sumatra") { // Rumah adat Batak Bolon
+        ctx.fillStyle = "#78350f"; ctx.fillRect(x + 34, 104, 38, 20);
+        ctx.fillStyle = "#451a03";
+        ctx.beginPath(); ctx.moveTo(x + 24, 104); ctx.lineTo(x + 32, 78); ctx.quadraticCurveTo(x + 53, 92, x + 74, 78); ctx.lineTo(x + 82, 104); ctx.closePath(); ctx.fill();
+      } else if (tema === "kalimantan") { // Pohon hujan tropis lebat
+        ctx.fillStyle = "#5b3a1e"; ctx.fillRect(x + 32, 78, 8, 46); ctx.fillRect(x + 64, 86, 7, 38);
+        ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.arc(x + 36, 74, 19, 0, Math.PI * 2); ctx.arc(x + 67, 82, 16, 0, Math.PI * 2); ctx.fill();
+      } else if (tema === "papua") { // Honai tradisional Papua
+        ctx.fillStyle = "#b45309"; ctx.fillRect(x + 38, 104, 30, 20);
+        ctx.fillStyle = "#d97706"; ctx.beginPath(); ctx.arc(x + 53, 104, 19, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#451a03"; ctx.fillRect(x + 49, 111, 8, 13);
+      } else { // Rumah Jawa
+        ctx.fillStyle = "#f1e3c6"; ctx.fillRect(x + 30, 100, 46, 24);
+        ctx.fillStyle = "#b4492d";
+        ctx.beginPath(); ctx.moveTo(x + 22, 101); ctx.lineTo(x + 40, 83); ctx.lineTo(x + 66, 83); ctx.lineTo(x + 84, 101); ctx.fill();
+        ctx.fillStyle = "#6b4423"; ctx.fillRect(x + 48, 108, 10, 16);
+        ctx.fillStyle = "#38506b"; ctx.fillRect(x + 35, 107, 8, 8); ctx.fillRect(x + 63, 107, 8, 8);
+      }
     } else { // pohon kelapa
       for (const [dx, atas] of [[24, 72], [66, 86]]) {
         ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 4;
@@ -1071,7 +1391,7 @@ function gambarPemandangan(scroll) {
 }
 
 // Papan nama daerah di tiap halte (rute Bandung - Garut)
-const NAMA_HALTE = ["Cileunyi", "Nagreg", "Kadungora", "Leles", "Tarogong"];
+let NAMA_HALTE = ["Cileunyi", "Nagreg", "Kadungora", "Leles", "Tarogong"];
 function gambarPapan(teks, x) {
   ctx.font = "bold 9px sans-serif";
   const w = ctx.measureText(teks).width + 10;
@@ -1088,8 +1408,8 @@ function gambar() {
 
   // Langit berubah sedikit mendung saat segmen jalan basah/hujan
   const langit = ctx.createLinearGradient(0, 0, 0, 125);
-  langit.addColorStop(0, basah ? "#54697f" : "#4fa3e3");
-  langit.addColorStop(1, basah ? "#8ea2b8" : "#cdeeff");
+  langit.addColorStop(0, basah ? "#54697f" : petaAktif.langit1);
+  langit.addColorStop(1, basah ? "#8ea2b8" : petaAktif.langit2);
   ctx.fillStyle = langit;
   ctx.fillRect(0, 0, 360, 180);
 
@@ -1104,7 +1424,7 @@ function gambar() {
   // Gunung di kejauhan
   const gunungOff = ((scroll * 0.04) % 260 + 260) % 260;
   for (let x = -gunungOff - 60; x < 440; x += 260) {
-    ctx.fillStyle = basah ? "#4a6175" : "#5b86a8";
+    ctx.fillStyle = basah ? "#4a6175" : petaAktif.gunung;
     ctx.beginPath(); ctx.moveTo(x, 125); ctx.lineTo(x + 75, 42); ctx.lineTo(x + 95, 42); ctx.lineTo(x + 175, 125); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,0.55)";
     ctx.beginPath(); ctx.arc(x + 88, 32, 7, 0, Math.PI * 2); ctx.arc(x + 98, 25, 9, 0, Math.PI * 2); ctx.fill();
@@ -1115,13 +1435,13 @@ function gambar() {
   if (sudutJalan !== 0) { ctx.translate(90, 138); ctx.rotate(sudutJalan); ctx.translate(-90, -138); }
 
   // Bukit paralaks
-  ctx.fillStyle = basah ? "#4b8560" : "#62b56e";
+  ctx.fillStyle = basah ? "#4b8560" : petaAktif.bukit;
   const bukitOff = ((scroll * 0.25) % 180 + 180) % 180;
   for (let x = -bukitOff - 60; x < 440; x += 180) {
     ctx.beginPath(); ctx.arc(x + 90, 126, 75, Math.PI, 0); ctx.fill();
   }
 
-  ctx.fillStyle = "#3f9b4f"; ctx.fillRect(-40, 110, 440, 130);
+  ctx.fillStyle = petaAktif.tanah; ctx.fillRect(-40, 110, 440, 130);
 
   gambarPemandangan(scroll);
 
@@ -1173,7 +1493,7 @@ function gambar() {
     ctx.fillRect(gerbang + 80, 72, 7, 82);
     ctx.fillStyle = nextCp ? "#ffe082" : "#fff";
     ctx.fillRect(gerbang + 64, 62, 38, 12);
-    if (!nextCp) gambarPapan("Terminal Garut", gerbang + 36);
+    if (!nextCp) gambarPapan(petaAktif.terminal, gerbang + 36);
   }
 
   // Asap knalpot
@@ -1191,7 +1511,7 @@ function gambar() {
   // Bodi bus (goyang lebih terasa saat jalan berlubang!)
   const extraBump = isBerlubang() && absV > 2 ? Math.sin(jarak * 3.8) * 2.2 : 0;
   const bounce = jalan && absV > 0.5 ? Math.sin(jarak * 1.8) * speedRatio * 1.1 + extraBump : 0;
-  gambarBadanBus(bounce);
+  if (garasi.kendaraan === "balap") gambarMobilBalap(bounce); else gambarBadanBus(bounce);
 
   // Balon dialog penumpang (putih, bagian belakang-tengah bus)
   if (reaksiTimer > 0 && reaksiTeks) {
@@ -1231,7 +1551,8 @@ function gambar() {
   }
 
   const sudutRoda = (jarak / R_RODA) * 1.4;
-  for (const x of [58, 112, 130]) gambarRoda(x, 138, sudutRoda);
+  const rodaXs = garasi.kendaraan === "balap" ? [60, 126] : [58, 112, 130];
+  for (const x of rodaXs) gambarRoda(x, 138, sudutRoda);
 
   if (v > 6) {
     const alpha = Math.min(0.55, (v - 6) / 18 * 0.55);
@@ -1381,11 +1702,13 @@ function gambarDashboard() {
   kmhTampil += (Math.abs(v * 3.6) - kmhTampil) * 0.22;
   dctx.clearRect(0, 0, 360, 148);
 
-  const warnaRpm = rpmTampil >= 2200 ? "#ef4444" : (rpmTampil >= 1800 ? "#f5b301" : "#22c55e");
-  gambarDial(72, 74, 58, rpmTampil, 3000, "x1000 RPM", warnaRpm, 2200, 1000, 1000, Math.round(rpmTampil), autopilot ? "AUTO ON" : "");
+  const rMaxD = vehAktif.rpmMaxDial, rStepD = vehAktif.rpmStepDial;
+  const kMaxD = vehAktif.kmhMaxDial, kStepD = vehAktif.kmhStepDial;
+  const warnaRpm = rpmTampil >= RPM_REDLINE * 0.88 ? "#ef4444" : (rpmTampil >= RPM_REDLINE * 0.72 ? "#f5b301" : "#22c55e");
+  gambarDial(72, 74, 58, rpmTampil, rMaxD, "x1000 RPM", warnaRpm, RPM_REDLINE * 0.88, rStepD, 1000, Math.round(rpmTampil), autopilot ? "AUTO ON" : "");
 
-  const warnaKmh = gigi === -1 ? "#ff7676" : (kmhTampil >= 80 ? "#f5b301" : "#38bdf8");
-  gambarDial(288, 74, 58, kmhTampil, 120, gigi === -1 ? "MUNDUR" : "km/jam", warnaKmh, null, 20, 1, Math.round(kmhTampil), autopilot ? "🤖 AUTO" : "");
+  const warnaKmh = gigi === -1 ? "#ff7676" : (kmhTampil >= kMaxD * 0.68 ? "#f5b301" : "#38bdf8");
+  gambarDial(288, 74, 58, kmhTampil, kMaxD, gigi === -1 ? "MUNDUR" : "km/jam", warnaKmh, null, kStepD, 1, Math.round(kmhTampil), autopilot ? "🤖 AUTO" : "");
 
   // Label AUTOPILOT jelas di atas panel tengah dashboard saat mode AUTO aktif
   if (autopilot) {
@@ -1504,7 +1827,7 @@ function loop(t) {
         fDorong = -(T_MAX * kurvaTorsi(rpm) * GIGI_REV * FINAL_DRIVE * EFF) / R_RODA;
       }
       if (!gas && v < -0.15) fMesin = 3200;
-      if ((rem || !modeMundur) && v < 0) fRem = MASSA * 4.2 * faktorBasah;
+      if ((rem || !modeMundur) && v < 0) fRem = MASSA * 4.2 * REM_MULT * faktorBasah;
       if (v < 0) fHambat = CR * MASSA * GRAV + AERO * v * v;
     } else {
       const rasioTotal = gigi > 0 ? GIGI_RASIO[gigi] * FINAL_DRIVE : 0;
@@ -1512,7 +1835,7 @@ function loop(t) {
         fDorong = (T_MAX * kurvaTorsi(rpm) * rasioTotal * EFF) / R_RODA;
       }
       if ((!gas || modeMundur) && v > 0.2 && gigi > 0) fMesin = -(1800 + (7 - gigi) * 650);
-      if ((rem || modeMundur) && v > 0) fRem = -MASSA * 4.2 * faktorBasah;
+      if ((rem || modeMundur) && v > 0) fRem = -MASSA * 4.2 * REM_MULT * faktorBasah;
       if (v > 0) fHambat = -(CR * MASSA * GRAV + AERO * v * v);
     }
 
@@ -1575,6 +1898,7 @@ function jawab(id) {
     initAudio();
     if (cpAktif) cpAktif.done = true;
     skorBenar += 1;
+    garasi.koin += 50; simpanGarasi();
     if (jedaState) {
       v = jedaState.v; gigi = jedaState.gigi; rpm = jedaState.rpm;
       jedaState = null;
@@ -1606,6 +1930,9 @@ function selesai() {
   const lama = bacaRekor();
   const rekorBaru = !pakaiAuto && skor > lama;
   if (rekorBaru) simpanRekor(skor);
+  const koinDapat = Math.max(50, Math.round(skor / 2));
+  garasi.koin += koinDapat; simpanGarasi();
+  el("p", `🪙 +${koinDapat} Koin! Total koin: ${garasi.koin}`);
   el("p", pakaiAuto ? "AUTO dipakai, skor tidak dicatat sebagai rekor." : (rekorBaru ? "🏆 Rekor baru!" : `🏆 Skor terbaik: ${lama}`));
   el("button", "Main lagi", () => location.reload());
 }
@@ -1650,6 +1977,125 @@ document.getElementById("mulaiBtn").onclick = () => {
   menu.hidden = true;
   nyalakanMesin();
 };
+
+// ===== UI PILIH PETA, KENDARAAN & BENGKEL =====
+const petaSelect = document.getElementById("petaSelect");
+for (const p of MAPS_INDONESIA) {
+  const opt = document.createElement("option");
+  opt.value = p.id;
+  opt.textContent = `${p.pulau}: ${p.nama}`;
+  petaSelect.appendChild(opt);
+}
+petaSelect.value = garasi.petaId;
+petaSelect.onchange = () => {
+  garasi.petaId = petaSelect.value;
+  simpanGarasi();
+  terapkanKendaraanDanModif();
+};
+
+const vehBusBtn = document.getElementById("vehBus");
+const vehBalapBtn = document.getElementById("vehBalap");
+function sinkronKendaraanBtn() {
+  vehBusBtn.classList.toggle("aktif", garasi.kendaraan === "bus");
+  vehBalapBtn.classList.toggle("aktif", garasi.kendaraan === "balap");
+}
+vehBusBtn.onclick = () => {
+  garasi.kendaraan = "bus";
+  simpanGarasi();
+  sinkronKendaraanBtn();
+  terapkanKendaraanDanModif();
+};
+vehBalapBtn.onclick = () => {
+  garasi.kendaraan = "balap";
+  simpanGarasi();
+  sinkronKendaraanBtn();
+  terapkanKendaraanDanModif();
+};
+
+const bengkelEl = document.getElementById("bengkel");
+const bkBody = document.getElementById("bkBody");
+function renderBengkel() {
+  document.getElementById("bkKoin").textContent = String(garasi.koin);
+  document.getElementById("menuKoin").textContent = String(garasi.koin);
+  bkBody.replaceChildren();
+
+  // Performa
+  const cardP = document.createElement("div"); cardP.className = "bk-card";
+  cardP.innerHTML = "<h3>⚡ Modifikasi Performa</h3>";
+  for (const m of MODIF_PERF) {
+    const lv = garasi.perf[m.key] || 0;
+    const maks = lv >= 3;
+    const harga = maks ? 0 : m.biaya[lv];
+    const row = document.createElement("div"); row.className = "bk-item";
+    const info = document.createElement("div"); info.className = "bk-info";
+    info.innerHTML = `<b>${m.nama}</b> (Lv ${lv}/3)<small>${m.desc}</small>`;
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "bk-buy";
+    btn.textContent = maks ? "MAKS" : `🪙 ${harga}`;
+    btn.disabled = maks || garasi.koin < harga;
+    btn.onclick = () => {
+      if (maks || garasi.koin < harga) return;
+      garasi.koin -= harga;
+      garasi.perf[m.key] = lv + 1;
+      simpanGarasi();
+      terapkanKendaraanDanModif();
+      renderBengkel();
+    };
+    row.append(info, btn);
+    cardP.appendChild(row);
+  }
+  bkBody.appendChild(cardP);
+
+  // helper swatch card
+  const buatCardSwatch = (judul, list, activeKey, ownedKey, withDot) => {
+    const card = document.createElement("div"); card.className = "bk-card";
+    card.innerHTML = `<h3>${judul}</h3>`;
+    const wrap = document.createElement("div"); wrap.className = "swatches";
+    for (const item of list) {
+      const owned = garasi[ownedKey].includes(item.id);
+      const aktif = garasi[activeKey] === item.id;
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "sw" + (aktif ? " aktif" : "");
+      if (withDot) {
+        const d = document.createElement("span"); d.className = "dot"; d.style.background = item.hex;
+        b.appendChild(d);
+      }
+      const txt = document.createElement("span");
+      txt.textContent = aktif ? `${item.nama} ✓` : (owned ? item.nama : `${item.nama} (🪙${item.harga})`);
+      b.appendChild(txt);
+      b.disabled = !owned && garasi.koin < item.harga;
+      b.onclick = () => {
+        if (!owned) {
+          if (garasi.koin < item.harga) return;
+          garasi.koin -= item.harga;
+          garasi[ownedKey].push(item.id);
+        }
+        garasi[activeKey] = item.id;
+        simpanGarasi();
+        terapkanKendaraanDanModif();
+        renderBengkel();
+      };
+      wrap.appendChild(b);
+    }
+    card.appendChild(wrap);
+    bkBody.appendChild(card);
+  };
+
+  buatCardSwatch("🎨 Warna Cat", CAT_LIST, "cat", "ownedCat", true);
+  buatCardSwatch("🛞 Velg", VELG_LIST, "velg", "ownedVelg", true);
+  buatCardSwatch("💡 Lampu Depan", LAMPU_LIST, "lampu", "ownedLampu", true);
+  buatCardSwatch("🪽 Spoiler", SPOILER_LIST, "spoiler", "ownedSpoiler", false);
+}
+
+document.getElementById("bengkelBtn").onclick = () => {
+  renderBengkel();
+  bengkelEl.hidden = false;
+};
+document.getElementById("bkClose").onclick = () => {
+  bengkelEl.hidden = true;
+};
+
+sinkronKendaraanBtn();
+terapkanKendaraanDanModif();
 
 requestAnimationFrame(loop);
 fetch(SOAL).then(r => r.json()).then(d => {
