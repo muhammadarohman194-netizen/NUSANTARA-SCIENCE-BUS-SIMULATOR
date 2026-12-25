@@ -869,6 +869,50 @@ function gambarTraffic() {
   }
 }
 
+// Sawah, pohon kelapa, rumah atap genteng, dan tiang listrik bergantian
+function gambarPemandangan(scroll) {
+  const lebar = 110;
+  const awal = Math.floor(scroll / lebar) - 1;
+  for (let i = awal; i < awal + 6; i++) {
+    const x = i * lebar - scroll;
+    const jenis = ((i % 3) + 3) % 3;
+    if (jenis === 0) { // sawah berpetak
+      ctx.fillStyle = "#9ccc3c"; ctx.fillRect(x, 111, lebar, 14);
+      ctx.fillStyle = "#5f8f2a";
+      for (let k = 0; k < lebar; k += 10) ctx.fillRect(x + k, 113, 2, 10);
+      ctx.fillRect(x, 117, lebar, 1);
+    } else if (jenis === 1) { // rumah
+      ctx.fillStyle = "#f1e3c6"; ctx.fillRect(x + 30, 100, 46, 24);
+      ctx.fillStyle = "#b4492d";
+      ctx.beginPath(); ctx.moveTo(x + 22, 101); ctx.lineTo(x + 40, 83); ctx.lineTo(x + 66, 83); ctx.lineTo(x + 84, 101); ctx.fill();
+      ctx.fillStyle = "#6b4423"; ctx.fillRect(x + 48, 108, 10, 16);
+      ctx.fillStyle = "#38506b"; ctx.fillRect(x + 35, 107, 8, 8); ctx.fillRect(x + 63, 107, 8, 8);
+    } else { // pohon kelapa
+      for (const [dx, atas] of [[24, 72], [66, 86]]) {
+        ctx.strokeStyle = "#7a5230"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(x + dx, 124); ctx.quadraticCurveTo(x + dx + 2, 100, x + dx + 8, atas); ctx.stroke();
+        ctx.strokeStyle = "#1f7a34"; ctx.lineWidth = 3;
+        for (const [ux, uy] of [[-18, 8], [-14, -6], [0, -11], [15, -5], [18, 9]]) {
+          ctx.beginPath(); ctx.moveTo(x + dx + 8, atas);
+          ctx.quadraticCurveTo(x + dx + 8 + ux * 0.6, atas + uy - 6, x + dx + 8 + ux, atas + uy); ctx.stroke();
+        }
+      }
+    }
+    ctx.fillStyle = "#5c6470"; ctx.fillRect(x + 100, 76, 3, 49); ctx.fillRect(x + 94, 79, 15, 2);
+  }
+  ctx.lineWidth = 1;
+}
+
+// Papan nama daerah di tiap halte (rute Bandung - Garut)
+const NAMA_HALTE = ["Cileunyi", "Nagreg", "Limbangan", "Leles", "Tarogong"];
+function gambarPapan(teks, x) {
+  ctx.font = "bold 9px sans-serif";
+  const w = ctx.measureText(teks).width + 10;
+  ctx.fillStyle = "#cbd5e1"; ctx.fillRect(x - 1, 66, 2, 40);
+  ctx.fillStyle = "#166534"; ctx.fillRect(x - w / 2, 54, w, 14);
+  ctx.fillStyle = "#fff"; ctx.fillText(teks, x - w / 2 + 5, 64);
+}
+
 function gambar() {
   const scroll = jarak * PX_PER_METER;
   const absV = Math.abs(v);
@@ -887,6 +931,15 @@ function gambar() {
     ctx.fillRect(x + 10, 16, 22, 8);
   }
 
+  // Gunung di kejauhan
+  const gunungOff = ((scroll * 0.04) % 260 + 260) % 260;
+  for (let x = -gunungOff - 60; x < 440; x += 260) {
+    ctx.fillStyle = basah ? "#4a6175" : "#5b86a8";
+    ctx.beginPath(); ctx.moveTo(x, 125); ctx.lineTo(x + 75, 42); ctx.lineTo(x + 95, 42); ctx.lineTo(x + 175, 125); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    ctx.beginPath(); ctx.arc(x + 88, 32, 7, 0, Math.PI * 2); ctx.arc(x + 98, 25, 9, 0, Math.PI * 2); ctx.fill();
+  }
+
   ctx.save();
   const sudutJalan = isTanjakan() ? -0.12 : (isTurunan() ? 0.095 : 0);
   if (sudutJalan !== 0) { ctx.translate(90, 138); ctx.rotate(sudutJalan); ctx.translate(-90, -138); }
@@ -900,19 +953,15 @@ function gambar() {
 
   ctx.fillStyle = "#3f9b4f"; ctx.fillRect(-40, 110, 440, 130);
 
-  const objekJarak = 110;
-  const objekOff = ((scroll % objekJarak) + objekJarak) % objekJarak;
-  for (let x = -objekOff - 20; x < 420; x += objekJarak) {
-    ctx.fillStyle = "#5c6470"; ctx.fillRect(x + 54, 72, 3, 53);
-    ctx.fillStyle = "#6b4423"; ctx.fillRect(x + 4, 100, 6, 22);
-    ctx.fillStyle = "#257a34";
-    ctx.beginPath(); ctx.arc(x + 7, 94, 13, 0, Math.PI * 2); ctx.fill();
-  }
+  gambarPemandangan(scroll);
 
   // Halte & NPC penumpang menunggu
   for (const h of HALTES) {
     const hx = 90 + (h.jarak - jarak) * PX_PER_METER;
-    if (hx > -80 && hx < 420) gambarNpcHalte(h, hx);
+    if (hx > -80 && hx < 420) {
+      gambarNpcHalte(h, hx);
+      gambarPapan(NAMA_HALTE[HALTES.indexOf(h)] || "Halte", hx - 14);
+    }
   }
 
   // Aspal
@@ -954,6 +1003,7 @@ function gambar() {
     ctx.fillRect(gerbang + 80, 72, 7, 82);
     ctx.fillStyle = nextCp ? "#ffe082" : "#fff";
     ctx.fillRect(gerbang + 64, 62, 38, 12);
+    if (!nextCp) gambarPapan("Terminal Garut", gerbang + 36);
   }
 
   // Asap knalpot
