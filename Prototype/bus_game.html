@@ -135,6 +135,19 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
 #bengkel .sw{width:auto;margin:0;padding:7px 10px;font-size:12px;font-weight:700;background:#0f172a;border:2px solid #334155;color:#e2e8f0;display:inline-flex;align-items:center;gap:6px}
 #bengkel .sw.aktif{border-color:#facc15;background:#1e293b}
 #bengkel .dot{width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:inline-block}
+
+#petaWrap{background:linear-gradient(180deg,#082f49,#0c4a6e 55%,#0b1e33);border:1.5px solid #38bdf8;border-radius:12px;padding:6px 6px 8px;margin:0 0 10px}
+#petaSvg{width:100%;height:auto;display:block;border-radius:8px}
+#petaSvg .pulau{fill:#1e8e5a;stroke:#064e3b;stroke-width:1.4;transition:fill .15s}
+#petaSvg .pulau.aktif{fill:#22c55e;stroke:#fef08a;stroke-width:1.8}
+#petaSvg .pin{cursor:pointer}
+#petaSvg .pin-ring{fill:none;stroke:#fde047;stroke-width:2;opacity:.85}
+#petaSvg .pin-dot{fill:#f59e0b;stroke:#fff;stroke-width:1.6}
+#petaSvg .pin.aktif .pin-dot{fill:#22c55e;stroke:#fef08a;stroke-width:2}
+#petaSvg .pin-lbl{fill:#e2e8f0;font-size:9px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#082f49;stroke-width:2.5px}
+#petaSvg .pin.aktif .pin-lbl{fill:#fef08a}
+#petaInfo{margin-top:5px;font-size:12px;color:#e0f2fe;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+#petaInfo small{color:#7dd3fc;font-weight:600}
 </style><link rel="manifest" href="../manifest.json">
 </head><body>
 <div id="menu"><div class="isi">
@@ -146,9 +159,38 @@ button{touch-action:none;user-select:none;display:block;width:100%;margin:6px 0;
     <button id="vehBus" type="button" class="aktif">🚌 Bus Nusantara</button>
     <button id="vehBalap" type="button">🏎️ Mobil Balap GT</button>
   </div>
-  <div class="sel-row">
-    <label for="petaSelect">Peta:</label>
-    <select id="petaSelect"></select>
+  <div id="petaWrap">
+    <svg id="petaSvg" viewBox="0 0 420 155" aria-label="Peta Indonesia">
+      <!-- Garis khatulistiwa halus -->
+      <line x1="0" y1="62" x2="420" y2="62" stroke="rgba(125,211,252,0.18)" stroke-dasharray="4 4"/>
+      <!-- Sumatra -->
+      <path id="pulau-sumatra" class="pulau" d="M26,28 L42,24 L62,48 L88,74 L106,96 L96,104 L74,84 L50,58 L30,38 Z"/>
+      <!-- Jawa -->
+      <path id="pulau-jabar" class="pulau" d="M108,109 L136,107 L166,112 L190,115 L188,124 L156,121 L126,118 L106,116 Z"/>
+      <!-- Bali & Nusa Tenggara -->
+      <path id="pulau-bali" class="pulau" d="M196,116 L210,115 L224,117 L246,118 L268,120 L266,126 L242,125 L220,124 L196,123 Z"/>
+      <!-- Kalimantan -->
+      <path id="pulau-kalimantan" class="pulau" d="M150,36 L176,26 L206,30 L218,46 L216,74 L196,86 L168,84 L150,66 Z"/>
+      <!-- Sulawesi -->
+      <path id="pulau-sulawesi" class="pulau" d="M236,42 L252,38 L260,52 L248,60 L256,74 L248,92 L236,88 L238,70 L226,64 L228,48 Z"/>
+      <!-- Maluku -->
+      <path class="pulau" d="M278,52 L292,50 L296,68 L286,74 L276,66 Z"/>
+      <path class="pulau" d="M294,82 L310,80 L312,92 L294,92 Z"/>
+      <!-- Papua -->
+      <path id="pulau-papua" class="pulau" d="M322,52 L346,44 L366,54 L402,62 L408,82 L396,106 L372,96 L354,84 L334,76 L320,64 Z"/>
+      <!-- Pin interaktif 6 wilayah Indonesia -->
+      <g class="pin" data-peta="sumatra"><circle class="pin-ring" cx="62" cy="54" r="9"/><circle class="pin-dot" cx="62" cy="54" r="5"/><text class="pin-lbl" x="62" y="42">Sumatra</text></g>
+      <g class="pin" data-peta="jabar"><circle class="pin-ring" cx="128" cy="113" r="9"/><circle class="pin-dot" cx="128" cy="113" r="5"/><text class="pin-lbl" x="128" y="136">Jawa Barat</text></g>
+      <g class="pin" data-peta="bali"><circle class="pin-ring" cx="204" cy="119" r="9"/><circle class="pin-dot" cx="204" cy="119" r="5"/><text class="pin-lbl" x="204" y="142">Bali</text></g>
+      <g class="pin" data-peta="kalimantan"><circle class="pin-ring" cx="192" cy="56" r="9"/><circle class="pin-dot" cx="192" cy="56" r="5"/><text class="pin-lbl" x="184" y="21">Kalimantan</text></g>
+      <g class="pin" data-peta="sulawesi"><circle class="pin-ring" cx="242" cy="66" r="9"/><circle class="pin-dot" cx="242" cy="66" r="5"/><text class="pin-lbl" x="242" y="34">Sulawesi</text></g>
+      <g class="pin" data-peta="papua"><circle class="pin-ring" cx="372" cy="70" r="9"/><circle class="pin-dot" cx="372" cy="70" r="5"/><text class="pin-lbl" x="372" y="42">Papua</text></g>
+    </svg>
+    <div id="petaInfo">
+      <span id="petaNama">📍 Jawa Barat: Bandung – Garut</span>
+      <small id="petaTerm">Terminal Garut</small>
+    </div>
+    <select id="petaSelect" hidden></select>
   </div>
   <div class="sel-row">
     <label for="kelas">Kelas:</label>
@@ -312,7 +354,7 @@ const KENDARAAN_DEF = {
     gigiRasio: [0, 3.6, 2.35, 1.65, 1.25, 1.0, 0.82],
     gigiRev: 3.3, finalDrive: 3.85, rRoda: 0.34,
     rpmIdle: 1100, rpmRedline: 7500, vmax: 260 / 3.6, vrev: 38 / 3.6,
-    rpmMaxDial: 8000, rpmStepDial: 2000, kmhMaxDial: 280, kmhStepDial: 40
+    rpmMaxDial: 8000, rpmStepDial: 2000, kmhMaxDial: 280, kmhStepDial: 70
   }
 };
 
@@ -1187,61 +1229,69 @@ function gambarMobilBalap(bounce) {
   // Bayangan di aspal
   ctx.fillStyle = "rgba(0,0,0,0.34)";
   ctx.beginPath(); ctx.ellipse(92, 146, 54, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-  // Spoiler belakang
-  const spColor = garasi.spoiler === "carbon" ? "#0f172a" : (garasi.spoiler === "gt" ? catObj.gelap : "#334155");
-  if (garasi.spoiler !== "standar") {
-    ctx.fillStyle = spColor;
-    ctx.fillRect(42, y - 10, 3, 13);
-    ctx.fillRect(34, y - 13, 18, 4);
-  } else {
-    ctx.fillStyle = catObj.gelap;
-    ctx.fillRect(38, y + 1, 10, 3);
+  // Api knalpot saat pedal GAS ditekan
+  if (mesinNyala && gas && !rem && v > 1 && gigi > 0) {
+    const fLen = 9 + Math.sin(waktu * 45) * 4;
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath(); ctx.moveTo(38, y + 15); ctx.lineTo(38 - fLen, y + 17.5); ctx.lineTo(38, y + 20); ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); ctx.moveTo(38, y + 16); ctx.lineTo(38 - fLen * 0.55, y + 17.5); ctx.lineTo(38, y + 19); ctx.fill();
   }
-  // Bodi utama aerodinamis
-  const grad = ctx.createLinearGradient(0, y, 0, y + 24);
+  // Sayap belakang GT (selalu terlihat sporty)
+  const spColor = garasi.spoiler === "carbon" ? "#0f172a" : (garasi.spoiler === "gt" ? catObj.gelap : "#1f2937");
+  const spH = garasi.spoiler === "standar" ? 8 : 13;
+  ctx.fillStyle = spColor;
+  ctx.fillRect(42, y - spH + 3, 3, spH + 1);
+  ctx.fillRect(33, y - spH, 19, garasi.spoiler === "standar" ? 3.5 : 4.5);
+  // Bodi utama supercar rendah & lancip
+  const grad = ctx.createLinearGradient(0, y - 6, 0, y + 22);
   grad.addColorStop(0, catObj.terang);
-  grad.addColorStop(0.55, catObj.hex);
+  grad.addColorStop(0.5, catObj.hex);
   grad.addColorStop(1, catObj.gelap);
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.moveTo(38, y + 20);
-  ctx.lineTo(39, y + 6);
-  ctx.lineTo(62, y + 3);
-  ctx.lineTo(74, y - 8);
-  ctx.lineTo(106, y - 8);
-  ctx.lineTo(122, y + 4);
-  ctx.lineTo(145, y + 9);
-  ctx.lineTo(147, y + 20);
+  ctx.lineTo(38, y + 7);
+  ctx.lineTo(60, y + 3);
+  ctx.lineTo(75, y - 7);
+  ctx.lineTo(101, y - 7);
+  ctx.lineTo(120, y + 4);
+  ctx.lineTo(148, y + 11);
+  ctx.lineTo(150, y + 20);
   ctx.closePath();
   ctx.fill();
-  // Garis balap
-  ctx.fillStyle = "rgba(255,255,255,0.65)";
-  ctx.fillRect(41, y + 10, 103, 2.5);
-  // Kaca kokpit
+  // Ventilasi samping & nomor balap 01
+  ctx.fillStyle = "#0f172a";
+  ctx.beginPath(); ctx.moveTo(76, y + 12); ctx.lineTo(91, y + 10); ctx.lineTo(88, y + 17); ctx.lineTo(74, y + 17); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.roundRect(96, y + 6, 15, 11, 2); ctx.fill();
+  ctx.fillStyle = "#0f172a"; ctx.font = "900 7.5px sans-serif";
+  ctx.textAlign = "center"; ctx.fillText("01", 103.5, y + 14.5); ctx.textAlign = "left";
+  // Kaca kokpit sporty
   ctx.fillStyle = "#0f172a";
   ctx.beginPath();
-  ctx.moveTo(67, y + 2);
-  ctx.lineTo(76, y - 6);
-  ctx.lineTo(104, y - 6);
-  ctx.lineTo(117, y + 2);
+  ctx.moveTo(66, y + 2);
+  ctx.lineTo(77, y - 5);
+  ctx.lineTo(100, y - 5);
+  ctx.lineTo(116, y + 2);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = "rgba(186,230,253,0.45)";
+  ctx.fillStyle = "rgba(186,230,253,0.48)";
   ctx.beginPath();
-  ctx.moveTo(77, y - 5);
-  ctx.lineTo(91, y - 5);
-  ctx.lineTo(84, y + 2);
-  ctx.lineTo(70, y + 2);
+  ctx.moveTo(78, y - 4);
+  ctx.lineTo(92, y - 4);
+  ctx.lineTo(85, y + 2);
+  ctx.lineTo(71, y + 2);
   ctx.closePath();
   ctx.fill();
-  // Lampu depan & belakang
+  // Lampu depan tajam & lampu rem
   ctx.fillStyle = lampuObj.hex;
-  ctx.beginPath(); ctx.roundRect(140, y + 11, 7, 4.5, 1.5); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(138, y + 11); ctx.lineTo(148, y + 13); ctx.lineTo(146, y + 16); ctx.lineTo(136, y + 14); ctx.closePath(); ctx.fill();
   ctx.fillStyle = rem ? "#ff3b30" : "#991b1b";
   ctx.beginPath(); ctx.roundRect(37, y + 9, 4, 6, 1); ctx.fill();
-  // Diffuser bawah
-  ctx.fillStyle = "#111827";
-  ctx.fillRect(38, y + 19, 109, 3);
+  // Front splitter & diffuser bawah
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(38, y + 19, 115, 3);
   // Rumah roda
   ctx.fillStyle = "#0f172a";
   for (const x of [60, 126]) { ctx.beginPath(); ctx.arc(x, 138 + bounce * 0.25, 10, Math.PI, 0); ctx.fill(); }
@@ -1652,39 +1702,29 @@ function gambarDial(cx, cy, r, nilai, maks, label, warnaAktif, zonaMerahMulai, l
     dctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
     dctx.stroke();
     if (isMajor) {
-      const rTxt = r - 30;
-      dctx.fillStyle = isRed ? "#ff7676" : "#b7c2d4";
-      dctx.font = "bold 9px sans-serif";
+      const rTxt = r - 27;
+      dctx.fillStyle = isRed ? "#ff7676" : "#cbd5e1";
+      dctx.font = "bold 7.8px sans-serif";
       dctx.textAlign = "center"; dctx.textBaseline = "middle";
       dctx.fillText(String(Math.round(val / bagiSkala)), cx + Math.cos(a) * rTxt, cy + Math.sin(a) * rTxt);
     }
   }
 
-  // Kotak indikator angka digital di dalam masing-masing speedometer
+  // Kotak indikator angka digital rapi di bagian bawah dalam dial (tidak menumpuk angka)
   dctx.fillStyle = "#090d14";
-  dctx.strokeStyle = "#263042";
+  dctx.strokeStyle = "#334155";
   dctx.lineWidth = 1.2;
   dctx.beginPath();
-  dctx.roundRect(cx - 21, cy + r * 0.25, 42, 16, 4);
+  dctx.roundRect(cx - 20, cy + r * 0.36, 40, 14, 4);
   dctx.fill(); dctx.stroke();
 
   dctx.fillStyle = warnaAktif;
-  dctx.font = "800 10.5px sans-serif";
+  dctx.font = "800 9.8px sans-serif";
   dctx.textAlign = "center"; dctx.textBaseline = "middle";
-  dctx.fillText(String(tampilDigital), cx, cy + r * 0.25 + 8.5);
+  dctx.fillText(String(tampilDigital), cx, cy + r * 0.36 + 7.4);
 
-  dctx.fillStyle = "#8a95a8"; dctx.font = "bold 7.5px sans-serif";
-  dctx.fillText(label, cx, cy + r * 0.67);
-
-  if (badgeAtas) {
-    dctx.fillStyle = "rgba(16,185,129,0.22)";
-    dctx.strokeStyle = "#10b981";
-    dctx.lineWidth = 1;
-    dctx.beginPath(); dctx.roundRect(cx - 22, cy - r * 0.56, 44, 12, 6); dctx.fill(); dctx.stroke();
-    dctx.fillStyle = "#6ee7b7";
-    dctx.font = "800 6.8px sans-serif";
-    dctx.fillText(badgeAtas, cx, cy - r * 0.56 + 6.5);
-  }
+  dctx.fillStyle = "#94a3b8"; dctx.font = "bold 6.8px sans-serif";
+  dctx.fillText(label, cx, cy + r * 0.72);
 
   dctx.save(); dctx.translate(cx, cy); dctx.rotate(sudutJarum);
   dctx.strokeStyle = "#ff4d3d"; dctx.lineWidth = 2.6; dctx.lineCap = "round";
@@ -1883,8 +1923,11 @@ function loop(t) {
 function tanya() {
   panel.replaceChildren();
   const nomor = CHECKPOINTS.filter(c => c.done).length + 1;
-  el("h3", `Kuis ${nomor}/${CHECKPOINTS.length} • ${soalAktif.scenario}`);
-  el("p", 'Penumpang: "' + soalAktif.question + '"');
+  const isBalap = garasi.kendaraan === "balap";
+  const sesuaikan = (txt) => isBalap ? String(txt || "").replace(/\bBus\b/g, "Mobil").replace(/\bbus\b/g, "mobil") : String(txt || "");
+  const pembicara = isBalap ? "Co-driver" : "Penumpang";
+  el("h3", `Kuis ${nomor}/${CHECKPOINTS.length} • ${sesuaikan(soalAktif.scenario)}`);
+  el("p", `${pembicara}: "` + sesuaikan(soalAktif.question) + '"');
   [...soalAktif.options].sort(() => Math.random() - 0.5).forEach(o =>
     el("button", o.text, () => jawab(o.id)));
   ucapkan(soalAktif.question, "penumpang", true);
@@ -1986,12 +2029,42 @@ for (const p of MAPS_INDONESIA) {
   opt.textContent = `${p.pulau}: ${p.nama}`;
   petaSelect.appendChild(opt);
 }
+function sinkronPetaSvg() {
+  const pins = document.querySelectorAll("#petaSvg .pin");
+  const pulaus = document.querySelectorAll("#petaSvg .pulau");
+  pulaus.forEach(el => el.classList.remove("aktif"));
+  const pEl = document.getElementById("pulau-" + garasi.petaId);
+  if (pEl) pEl.classList.add("aktif");
+  pins.forEach(pin => {
+    const aktif = pin.dataset.peta === garasi.petaId;
+    pin.classList.toggle("aktif", aktif);
+    const ring = pin.querySelector(".pin-ring");
+    if (ring) ring.style.display = aktif ? "" : "none";
+  });
+  const pn = document.getElementById("petaNama");
+  const pt = document.getElementById("petaTerm");
+  if (pn) pn.textContent = `📍 ${petaAktif.pulau}: ${petaAktif.nama}`;
+  if (pt) pt.textContent = petaAktif.terminal;
+}
+document.querySelectorAll("#petaSvg .pin").forEach(pin => {
+  pin.onclick = () => {
+    const id = pin.dataset.peta;
+    if (!id) return;
+    garasi.petaId = id;
+    petaSelect.value = id;
+    simpanGarasi();
+    terapkanKendaraanDanModif();
+    sinkronPetaSvg();
+  };
+});
 petaSelect.value = garasi.petaId;
 petaSelect.onchange = () => {
   garasi.petaId = petaSelect.value;
   simpanGarasi();
   terapkanKendaraanDanModif();
+  sinkronPetaSvg();
 };
+sinkronPetaSvg();
 
 const vehBusBtn = document.getElementById("vehBus");
 const vehBalapBtn = document.getElementById("vehBalap");
@@ -2096,6 +2169,7 @@ document.getElementById("bkClose").onclick = () => {
 
 sinkronKendaraanBtn();
 terapkanKendaraanDanModif();
+sinkronPetaSvg();
 
 requestAnimationFrame(loop);
 fetch(SOAL).then(r => r.json()).then(d => {
